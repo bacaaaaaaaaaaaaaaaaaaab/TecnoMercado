@@ -237,3 +237,134 @@ INSTRUCCIONES PARA CONTINUAR
 6. No crear commits ni hacer push sin pruebas y autorización.
 7. Registrar cada hallazgo, su evidencia, su clasificación y la etapa en la que debe resolverse.
 8. No adelantar dashboard ni interfaces; primero terminar el backend conforme a la hoja de ruta.
+
+## Etapa 7. Notificaciones, eventos comerciales y procesamiento de correos
+
+**Fecha de cierre:** 27 de noviembre de 2026  
+**Estado:** Validada técnicamente  
+**Resultado de pruebas:** 145 aprobadas, 13 omitidas, 0 fallidas y 370 aserciones.
+
+### 1. Objetivo
+
+Implementar y consolidar el sistema de notificaciones de TecnoMercado, integrándolo con los principales eventos comerciales del backend. También incorporar el envío de correos mediante trabajos en cola, el vencimiento automático de solicitudes de vendedores y el sistema de incidencias y sanciones correspondiente.
+
+### 2. Sistema centralizado de notificaciones
+
+Se implementó `NotificacionService` como punto central para administrar las notificaciones de los usuarios.
+
+Sus operaciones incluyen:
+
+- Registrar notificaciones asociadas al usuario destinatario.
+- Consultar las notificaciones de un usuario, ordenadas por fecha y con límite configurable.
+- Marcar una notificación propia como leída.
+- Marcar todas las notificaciones propias como leídas.
+- Consultar la cantidad de notificaciones pendientes de lectura.
+- Asociar notificaciones con pedidos de vendedores y detalles específicos de los pedidos cuando corresponde.
+
+Se incorporó el modelo `Notificacion`, con su clave primaria personalizada `id_notificacion` y relaciones con `Usuario`, `PedidoVendedor` y `DetallePedido`. También se integró la relación de notificaciones en el modelo `Usuario`.
+
+Las operaciones de consulta y lectura mantienen el alcance del usuario propietario, evitando que un usuario administre las notificaciones de otra cuenta.
+
+### 3. Integración con los eventos comerciales
+
+Se integraron notificaciones en los principales flujos del sistema:
+
+- **Generación de pedidos:** aviso al comprador y a cada vendedor involucrado en la solicitud.
+- **Respuesta del vendedor:** aviso al comprador cuando el vendedor acepta o rechaza un producto.
+- **Vencimiento de solicitudes:** aviso al comprador cuando una solicitud vence y se procesa automáticamente.
+- **Reactivación de publicaciones:** aviso al vendedor cuando una publicación pausada por vencimiento se reactiva automáticamente.
+- **Amonestaciones y sanciones:** avisos al vendedor cuando alcanza los niveles de advertencia, suspensión o inhabilitación permanente.
+
+Las notificaciones relacionadas con las respuestas de los vendedores incluyen la referencia a la solicitud y al detalle correspondiente.
+
+### 4. Procesamiento de correos mediante trabajos en cola
+
+Se implementó el trabajo `EnviarCorreoNotificacion`, que procesa el envío de correos asociados a las notificaciones.
+
+Se configuraron los siguientes mecanismos:
+
+- Cuatro intentos de ejecución.
+- Intervalos de reintento de 60, 300 y 900 segundos.
+- Tiempo máximo de ejecución de 60 segundos.
+- Registro de errores cuando se agotan los intentos.
+- Registro de advertencias cuando la notificación relacionada ya no existe.
+- Despacho después de confirmar la transacción mediante `afterCommit()`.
+
+También se creó `CorreoNotificacion` y la plantilla HTML `resources/views/emails/notificaciones/general.blade.php`.
+
+En el entorno de desarrollo se conserva `QUEUE_CONNECTION=database` y `MAIL_MAILER=log`, lo que permite probar el procesamiento sin realizar envíos reales a direcciones externas.
+
+### 5. Vencimiento automático de solicitudes e incidencias de vendedores
+
+Se implementó `VencimientoPedidoService` para procesar solicitudes de vendedores que superan el plazo de respuesta establecido.
+
+El proceso contempla:
+
+- Identificar y bloquear solicitudes vencidas que todavía tengan detalles pendientes.
+- Evitar procesar dos veces una misma solicitud vencida.
+- Rechazar automáticamente los detalles pendientes.
+- Liberar las unidades reservadas del inventario sin reducir el stock físico.
+- Registrar las respuestas y los cambios de estado correspondientes.
+- Actualizar el estado general de la solicitud y del pedido.
+- Notificar al comprador.
+- Registrar una incidencia por solicitud vencida, evitando duplicados.
+
+### 6. Sistema de amonestaciones y sanciones
+
+Se integró el esquema de sanciones acordado para vendedores:
+
+- Se manejan tres ciclos de nueve incidencias, para un máximo de 27 incidencias.
+- En cada ciclo, las incidencias 3, 6 y 9 generan la primera, segunda y tercera amonestación, respectivamente.
+- Al completar nueve incidencias en el primer ciclo, se aplica una suspensión de la capacidad de vender durante 15 días.
+- Al completar nueve incidencias adicionales en el segundo ciclo, se aplica nuevamente una suspensión de 15 días.
+- Al completar las 27 incidencias del tercer ciclo, se inhabilita permanentemente el perfil de vendedor y se retira el rol de vendedor.
+
+Las sanciones conservan su historial y los contadores de incidencias. La inhabilitación comercial no elimina la cuenta de comprador ni impide conservar el historial de operaciones.
+
+Se incorporaron las estructuras de persistencia necesarias para registrar incidencias, sanciones y periodos de pausa de publicaciones.
+
+### 7. Reactivación automática de publicaciones
+
+Se implementó `ReactivacionPublicacionService` para reactivar publicaciones cuyo periodo de pausa haya vencido.
+
+La operación se realiza dentro de una transacción, bloquea el producto durante el procesamiento, actualiza su estado y registra una notificación al vendedor. Las pruebas verifican que la reactivación y la notificación no se dupliquen.
+
+### 8. Pruebas y correcciones de integración
+
+Se agregaron pruebas para los servicios de notificaciones, vencimiento de pedidos, reactivación de publicaciones y envío de correos.
+
+También se corrigieron dos problemas detectados durante la validación integral:
+
+- `DashboardTest` utilizaba el modelo predeterminado `User`, aunque la autenticación del proyecto utiliza el modelo personalizado `Usuario`. Se ajustó la prueba para utilizar `UsuarioFactory`, sin debilitar el middleware de cuentas activas.
+- `RespuestaVendedorServiceTest` comprobaba cantidades globales de notificaciones que dejaron de ser válidas después de integrar nuevos eventos. Se ajustaron las aserciones para comprobar la notificación `producto_aceptado` del comprador correspondiente.
+
+### 9. Resultado de validación
+
+Se ejecutaron las pruebas focalizadas de los archivos corregidos:
+
+| Prueba | Resultado |
+|---|---:|
+| `DashboardTest` | 2 aprobadas |
+| `RespuestaVendedorServiceTest` | 7 aprobadas |
+
+Posteriormente se ejecutó la suite completa del proyecto:
+
+| Resultado integral | Cantidad |
+|---|---:|
+| Pruebas aprobadas | 145 |
+| Pruebas omitidas | 13 |
+| Pruebas fallidas | 0 |
+| Aserciones | 370 |
+| Duración | 11.75 segundos |
+
+Las 13 pruebas omitidas corresponden a funcionalidades de verificación de correo y autenticación de dos factores que no están habilitadas en la configuración actual de Fortify.
+
+También se ejecutó `git diff --check`, sin errores. Se mostró únicamente una advertencia de normalización de finales de línea CRLF/LF en `RespuestaVendedorServiceTest.php`.
+
+### 10. Conclusión
+
+La Etapa 7 queda **validada técnicamente**. El backend cuenta con un servicio centralizado de notificaciones, integración con eventos comerciales, procesamiento de correos mediante trabajos en cola, vencimiento automático de solicitudes, registro de incidencias, aplicación de sanciones y reactivación automática de publicaciones.
+
+La suite completa terminó con 145 pruebas aprobadas, 13 omitidas y ninguna fallida.
+
+**Cierre en Git:** la implementación y esta documentación se registran en commits separados y se publican en `origin/main` antes de iniciar la Etapa 8.
