@@ -540,3 +540,40 @@ test('no se puede generar un pedido si el perfil del vendedor está inactivo', f
 
     expect(Pedido::count())->toBe(0);
 });
+
+test('al generar un pedido se notifica al comprador y a cada vendedor', function () {
+    $comprador = crearCompradorParaPedidoTest();
+
+    $vendedorUno = crearVendedorParaPedidoTest();
+    $vendedorDos = crearVendedorParaPedidoTest();
+
+    $productoUno = crearProductoParaPedidoTest($vendedorUno);
+    $productoDos = crearProductoParaPedidoTest($vendedorDos);
+
+    agregarProductoParaPedidoTest($comprador, $productoUno, 1);
+    agregarProductoParaPedidoTest($comprador, $productoDos, 2);
+
+    $pedido = app(PedidoService::class)->generarDesdeCarrito($comprador);
+
+    expect(
+        $comprador->notificaciones()
+            ->where('tipo', 'pedido_generado')
+            ->count()
+    )->toBe(1);
+
+    $solicitudes = $pedido->pedidosVendedor;
+
+    expect($solicitudes)->toHaveCount(2);
+
+    foreach ($solicitudes as $solicitud) {
+        $usuarioVendedor = $solicitud->vendedor->usuario;
+
+        $notificacion = $usuarioVendedor->notificaciones()
+            ->where('tipo', 'nueva_solicitud_pedido')
+            ->first();
+
+        expect($notificacion)->not->toBeNull()
+            ->and($notificacion->id_pedido_vendedor)
+            ->toBe($solicitud->id_pedido_vendedor);
+    }
+});

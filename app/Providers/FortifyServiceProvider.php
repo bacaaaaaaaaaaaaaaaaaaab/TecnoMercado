@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use App\Models\Usuario;
+use Illuminate\Support\Facades\Hash;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,25 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Fortify::authenticateUsing(function (Request $request) {
+            $usuario = Usuario::query()
+                ->where('correo', $request->input('correo'))
+                ->first();
+
+            if (! $usuario || ! $usuario->activo || $usuario->eliminado_en !== null) {
+                return null;
+            }
+
+            if (! Hash::check(
+                $request->input('password'),
+                $usuario->contrasena
+            )) {
+                return null;
+            }
+
+            return $usuario;
+        });
+
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();

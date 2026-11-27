@@ -18,7 +18,18 @@ class Vendedor extends Model
         'descripcion',
         'telefono_contacto',
         'estado',
+        'suspendido_hasta',
+        'inhabilitado_permanentemente',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'suspendido_hasta' => 'datetime',
+            'inhabilitado_permanentemente' => 'boolean',
+        ];
+    }
+
 
     /**
      * Usuario propietario del perfil de vendedor.

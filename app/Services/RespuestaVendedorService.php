@@ -6,7 +6,6 @@ use App\Models\DetallePedido;
 use App\Models\HistorialEstadoPedido;
 use App\Models\HistorialRespuestaProducto;
 use App\Models\Inventario;
-use App\Models\Notificacion;
 use App\Models\PedidoVendedor;
 use App\Models\Producto;
 use App\Models\Usuario;
@@ -18,6 +17,14 @@ use LogicException;
 
 class RespuestaVendedorService
 {
+    public function __construct(
+        private readonly NotificacionService $notificacionService
+    ) {
+    }
+    /**
+     * Registrar la respuesta del vendedor para un producto solicitado.
+     */
+
     /**
      * Registrar la respuesta del vendedor para un producto solicitado.
      */
@@ -39,9 +46,10 @@ class RespuestaVendedorService
                 'nullable',
                 'string',
             ],
-            'dar_de_baja_publicacion' => [
+            'accion_publicacion' => [
                 'nullable',
-                'boolean',
+                'string',
+                'in:mantener,pausar,retirar',
             ],
             'justificacion_publicacion' => [
                 'nullable',
@@ -51,6 +59,7 @@ class RespuestaVendedorService
 
         $disponible = (bool) $datos['disponibilidad_producto'];
         $aceptado = $datos['estado_respuesta'] === 'aceptado';
+        $accionPublicacion = $datos['accion_publicacion'] ?? null;
 
         if (! $disponible && $aceptado) {
             throw ValidationException::withMessages([
@@ -65,21 +74,24 @@ class RespuestaVendedorService
         }
 
         if (! $disponible) {
-            if (! array_key_exists('dar_de_baja_publicacion', $datos)
-                || $datos['dar_de_baja_publicacion'] === null) {
+            if ($accionPublicacion === null) {
                 throw ValidationException::withMessages([
-                    'dar_de_baja_publicacion' => 'Debes indicar si deseas dar de baja la publicación.',
+                    'accion_publicacion' => 'Debes indicar qué deseas hacer con la publicación.',
                 ]);
             }
 
             if (
-                ! $datos['dar_de_baja_publicacion']
+                $accionPublicacion === 'mantener'
                 && empty($datos['justificacion_publicacion'])
             ) {
                 throw ValidationException::withMessages([
                     'justificacion_publicacion' => 'Debes justificar por qué mantienes publicada esta publicación.',
                 ]);
             }
+        } elseif ($accionPublicacion !== null) {
+            throw ValidationException::withMessages([
+                'accion_publicacion' => 'La decisión sobre la publicación solamente corresponde cuando el producto no está disponible.',
+            ]);
         }
 
         return DB::transaction(function () use (
@@ -87,7 +99,8 @@ class RespuestaVendedorService
             $idDetallePedido,
             $datos,
             $disponible,
-            $aceptado
+            $aceptado,
+            $accionPublicacion
         ) {
             $detalleInicial = DetallePedido::query()
                 ->findOrFail($idDetallePedido);
@@ -151,7 +164,8 @@ class RespuestaVendedorService
             $cantidad = (int) $detalle->cantidad;
 
             if (
-                $inventario->stock_fisico < 0
+                $cantidad < 1
+                || $inventario->stock_fisico < 0
                 || $inventario->stock_reservado < $cantidad
                 || $inventario->stock_reservado > $inventario->stock_fisico
             ) {
@@ -177,26 +191,52 @@ class RespuestaVendedorService
             $inventario->stock_reservado -= $cantidad;
             $inventario->save();
 
-            if (
-                ! $disponible
-                && $datos['dar_de_baja_publicacion']
-            ) {
-                $producto->activo = false;
-                $producto->save();
+            // Aplicar la decisión sobre la publicación.
+            if ($disponible) {
+                $producto->activo = true;
+                $producto->pausada_hasta = null;
+            } else {
+                switch ($accionPublicacion) {
+                    case 'mantener':
+                        $producto->activo = true;
+                        $producto->pausada_hasta = null;
+                        break;
+
+                    case 'pausar':
+                        $producto->activo = false;
+                        $producto->pausada_hasta = now()->addDays(7);
+                        break;
+
+                    case 'retirar':
+                        $producto->activo = false;
+                        $producto->pausada_hasta = null;
+                        break;
+                }
             }
 
+            $producto->save();
+
             $fechaRespuesta = now();
+
+            $darDeBaja = $disponible
+                ? null
+                : in_array(
+                    $accionPublicacion,
+                    ['pausar', 'retirar'],
+                    true
+                );
 
             $detalle->estado_respuesta = $datos['estado_respuesta'];
             $detalle->disponibilidad_producto = $disponible;
             $detalle->motivo_respuesta = $datos['motivo_respuesta'] ?? null;
-            $detalle->dar_de_baja_publicacion =
-                $datos['dar_de_baja_publicacion'] ?? null;
+            $detalle->accion_publicacion = $accionPublicacion;
+            $detalle->dar_de_baja_publicacion = $darDeBaja;
             $detalle->justificacion_publicacion =
                 $datos['justificacion_publicacion'] ?? null;
             $detalle->fecha_respuesta = $fechaRespuesta;
             $detalle->save();
 
+            // Conservar la decisión en el historial.
             HistorialRespuestaProducto::query()->create([
                 'id_detalle_pedido' => $detalle->id_detalle_pedido,
                 'id_usuario_responsable' => $usuarioVendedor->id_usuario,
@@ -204,7 +244,8 @@ class RespuestaVendedorService
                 'estado_nuevo' => $detalle->estado_respuesta,
                 'disponibilidad_producto' => $disponible,
                 'motivo_respuesta' => $detalle->motivo_respuesta,
-                'dar_de_baja_publicacion' => $detalle->dar_de_baja_publicacion,
+                'dar_de_baja_publicacion' => $darDeBaja,
+                'accion_publicacion' => $accionPublicacion,
                 'justificacion_publicacion' => $detalle->justificacion_publicacion,
                 'fecha_respuesta' => $fechaRespuesta,
             ]);
@@ -220,16 +261,23 @@ class RespuestaVendedorService
                 $mensaje .= " Motivo: {$detalle->motivo_respuesta}";
             }
 
-            Notificacion::query()->create([
-                'id_usuario' => $pedido->id_comprador,
-                'id_pedido_vendedor' => $solicitud->id_pedido_vendedor,
-                'id_detalle_pedido' => $detalle->id_detalle_pedido,
-                'tipo' => $aceptado
+            if ($accionPublicacion !== null) {
+                $mensaje .= match ($accionPublicacion) {
+                    'mantener' => ' El vendedor decidió mantener la publicación.',
+                    'pausar' => ' La publicación se pausó durante siete días.',
+                    'retirar' => ' La publicación fue retirada de la tienda.',
+                };
+            }
+
+            $this->notificacionService->registrar(
+                Usuario::query()->findOrFail($pedido->id_comprador),
+                $aceptado
                     ? 'producto_aceptado'
                     : 'producto_rechazado',
-                'mensaje' => $mensaje,
-                'leida' => false,
-            ]);
+                $mensaje,
+                $solicitud->id_pedido_vendedor,
+                $detalle->id_detalle_pedido
+            );
 
             $this->actualizarEstadoSolicitud(
                 $solicitud,
@@ -243,6 +291,7 @@ class RespuestaVendedorService
             ]);
         }, 3);
     }
+
 
     /**
      * Actualizar el estado agregado de la solicitud del vendedor.

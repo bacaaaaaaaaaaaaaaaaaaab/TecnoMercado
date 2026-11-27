@@ -18,6 +18,7 @@ class PedidoVendedor extends Model
         'subtotal_referencia',
         'estado',
         'fecha_respuesta',
+        'fecha_limite_respuesta',
     ];
 
     protected function casts(): array
@@ -25,6 +26,7 @@ class PedidoVendedor extends Model
         return [
             'subtotal_referencia' => 'decimal:2',
             'fecha_respuesta' => 'datetime',
+            'fecha_limite_respuesta' => 'datetime',
         ];
     }
 

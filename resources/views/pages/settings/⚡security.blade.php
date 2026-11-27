@@ -80,7 +80,7 @@ new #[Title('Security settings')] class extends Component {
         }
 
         Auth::user()->update([
-            'password' => $validated['password'],
+            'contrasena' => $validated['password'],
         ]);
 
         $this->reset('current_password', 'password', 'password_confirmation');

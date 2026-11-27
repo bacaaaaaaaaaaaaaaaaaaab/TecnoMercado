@@ -50,10 +50,14 @@ class Usuario extends Authenticatable
     {
         return [
             'correo_verificado_en' => 'datetime',
+            'eliminado_en' => 'datetime',
             'contrasena' => 'hashed',
             'activo' => 'boolean',
         ];
     }
+
+
+
 
     /**
      * Nombre completo del usuario.

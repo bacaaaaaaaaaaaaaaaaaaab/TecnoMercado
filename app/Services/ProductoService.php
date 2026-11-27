@@ -9,6 +9,7 @@ use App\Models\Vendedor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -49,6 +50,7 @@ class ProductoService
      */
     public function crear(Usuario $usuario, array $datos): Producto
     {
+        Gate::forUser($usuario)->authorize('create', Producto::class);
         $vendedor = $this->obtenerVendedorActivo($usuario);
 
         $datosValidados = $this->validarDatosProducto($datos, true);
@@ -100,6 +102,8 @@ class ProductoService
     ): Producto {
         $producto = $this->obtener($usuario, $idProducto);
 
+        Gate::forUser($usuario)->authorize('update', $producto);
+
         $this->validarProductoActivo($producto);
 
         $datosValidados = $this->validarDatosProducto($datos, false);
@@ -144,6 +148,8 @@ class ProductoService
     ): Producto {
         $producto = $this->obtener($usuario, $idProducto);
 
+        Gate::forUser($usuario)->authorize('update', $producto);
+
         $producto->update(['activo' => false]);
 
         return $producto->fresh([
@@ -162,6 +168,8 @@ class ProductoService
         $this->obtenerVendedorActivo($usuario);
 
         $producto = $this->obtener($usuario, $idProducto);
+
+        Gate::forUser($usuario)->authorize('update', $producto);
 
         $this->validarCategoriaActiva($producto->id_categoria);
 
@@ -182,6 +190,8 @@ class ProductoService
         int $idProducto
     ): void {
         $producto = $this->obtener($usuario, $idProducto);
+
+        Gate::forUser($usuario)->authorize('delete', $producto);
 
         DB::transaction(function () use ($producto) {
             $producto = Producto::query()

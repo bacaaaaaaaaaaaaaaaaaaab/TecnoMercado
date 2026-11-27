@@ -28,7 +28,6 @@ class VendedorService
 
     /**
      * Actualizar los datos comerciales de un vendedor.
-     * No permite modificar propietario, identificador ni estado.
      */
     public function actualizarPerfil(
         Usuario $usuario,
@@ -59,11 +58,7 @@ class VendedorService
         ) {
             $vendedor = $this->obtenerPerfil($usuario);
 
-            if ($vendedor->estado !== 'activo') {
-                throw new AuthorizationException(
-                    'No puedes modificar un perfil comercial inactivo.'
-                );
-            }
+            $this->validarPuedeOperarComercialmente($vendedor);
 
             $vendedor->update($datosValidados);
 
@@ -96,6 +91,21 @@ class VendedorService
         return DB::transaction(function () use ($usuario) {
             $vendedor = $this->obtenerPerfil($usuario);
 
+            if ($vendedor->inhabilitado_permanentemente) {
+                throw new AuthorizationException(
+                    'Tu perfil comercial está inhabilitado permanentemente.'
+                );
+            }
+
+            if (
+                $vendedor->suspendido_hasta !== null
+                && $vendedor->suspendido_hasta->isFuture()
+            ) {
+                throw new AuthorizationException(
+                    'No puedes reactivar tu perfil comercial mientras esté vigente la suspensión.'
+                );
+            }
+
             $vendedor->estado = 'activo';
             $vendedor->save();
 
@@ -119,9 +129,37 @@ class VendedorService
      */
     private function validarCuentaActiva(Usuario $usuario): void
     {
-        if (! $usuario->activo) {
+        if (! $usuario->activo || $usuario->eliminado_en !== null) {
             throw new AuthorizationException(
                 'La cuenta debe estar activa para realizar esta operación.'
+            );
+        }
+    }
+
+    /**
+     * Validar que el vendedor no tenga restricciones comerciales.
+     */
+    private function validarPuedeOperarComercialmente(
+        Vendedor $vendedor
+    ): void {
+        if ($vendedor->inhabilitado_permanentemente) {
+            throw new AuthorizationException(
+                'Tu perfil comercial está inhabilitado permanentemente.'
+            );
+        }
+
+        if (
+            $vendedor->suspendido_hasta !== null
+            && $vendedor->suspendido_hasta->isFuture()
+        ) {
+            throw new AuthorizationException(
+                'Tu perfil comercial está suspendido temporalmente.'
+            );
+        }
+
+        if ($vendedor->estado !== 'activo') {
+            throw new AuthorizationException(
+                'No puedes realizar operaciones con un perfil comercial inactivo.'
             );
         }
     }

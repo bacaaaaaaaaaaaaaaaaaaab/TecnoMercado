@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
+use Illuminate\Support\Facades\Gate;
 
 class PedidoService
 {
@@ -21,7 +22,8 @@ class PedidoService
     private const TOTAL_MAXIMO_CENTAVOS = 999999999999;
 
     public function __construct(
-        private readonly UsuarioService $usuarioService
+        private readonly UsuarioService $usuarioService,
+        private readonly NotificacionService $notificacionService
     ) {}
 
     /**
@@ -33,8 +35,11 @@ class PedidoService
      */
     public function generarDesdeCarrito(Usuario $comprador): Pedido
     {
+        Gate::forUser($comprador)->authorize('create', Pedido::class);
+
         return DB::transaction(function () use ($comprador) {
             $comprador = $this->obtenerCompradorBloqueado($comprador);
+
 
             $carrito = $this->obtenerCarritoBloqueado($comprador);
 
@@ -144,6 +149,7 @@ class PedidoService
                         $grupo['subtotal_centavos']
                     ),
                     'estado' => self::ESTADO_INICIAL,
+                    'fecha_limite_respuesta' => now()->addHours(24),
                 ]);
 
                 foreach ($grupo['items'] as $detalle) {
@@ -156,6 +162,18 @@ class PedidoService
                         ),
                     ]);
                 }
+
+                $usuarioVendedor = $solicitud
+                    ->load('vendedor.usuario')
+                    ->vendedor
+                    ->usuario;
+
+                $this->notificacionService->registrar(
+                    $usuarioVendedor,
+                    'nueva_solicitud_pedido',
+                    'Tienes una nueva solicitud de pedido pendiente de respuesta.',
+                    $solicitud->id_pedido_vendedor
+                );
             }
 
             foreach ($grupos as $grupo) {
@@ -170,6 +188,12 @@ class PedidoService
             }
 
             $carrito->items()->delete();
+
+            $this->notificacionService->registrar(
+                $comprador,
+                'pedido_generado',
+                'Tu pedido se generó correctamente y se enviaron las solicitudes a los vendedores.'
+            );
 
             return $pedido->load([
                 'comprador',

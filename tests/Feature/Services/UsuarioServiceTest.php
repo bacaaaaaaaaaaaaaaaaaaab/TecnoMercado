@@ -86,3 +86,48 @@ test('una cuenta inactiva no puede reactivar su perfil comercial', function () {
     expect(fn () => $servicio->reactivarPerfilVendedor($usuario))
         ->toThrow(AuthorizationException::class);
 });
+
+test('una cuenta puede suspenderse temporalmente', function () {
+    $usuario = Usuario::factory()->create();
+
+    $servicio = app(UsuarioService::class);
+
+    $servicio->suspenderCuenta($usuario);
+
+    expect($usuario->fresh()->activo)->toBeFalse();
+});
+
+test('una cuenta suspendida puede reactivarse', function () {
+    $usuario = Usuario::factory()->create();
+
+    $servicio = app(UsuarioService::class);
+
+    $servicio->suspenderCuenta($usuario);
+    $servicio->reactivarCuenta($usuario);
+
+    expect($usuario->fresh()->activo)->toBeTrue();
+});
+
+test('una cuenta eliminada no puede reactivarse', function () {
+    $usuario = Usuario::factory()->create([
+        'activo' => false,
+    ]);
+
+    $usuario->forceFill([
+        'eliminado_en' => now(),
+    ])->save();
+
+    expect(fn () => app(UsuarioService::class)
+        ->reactivarCuenta($usuario))
+        ->toThrow(AuthorizationException::class);
+});
+
+test('una cuenta sin historial puede eliminarse físicamente', function () {
+    $usuario = Usuario::factory()->create();
+
+    $resultado = app(UsuarioService::class)
+        ->eliminarCuenta($usuario);
+
+    expect($resultado)->toBeTrue()
+        ->and(Usuario::find($usuario->id_usuario))->toBeNull();
+});

@@ -4,6 +4,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use App\Services\UsuarioService;
 
 new class extends Component {
     use PasswordValidationRules;
@@ -13,17 +14,23 @@ new class extends Component {
     /**
      * Delete the currently authenticated user.
      */
-    public function deleteUser(Logout $logout): void
-    {
+    public function deleteUser(Logout $logout, UsuarioService $servicioUsuarios):
+    void {
         $this->validate([
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        $usuario = Auth::user();
+
+        $servicioUsuarios->eliminarCuenta($usuario);
+
+        $logout($usuario);
 
         $this->redirect('/', navigate: true);
     }
 }; ?>
+
+
 
 <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
     <form method="POST" wire:submit="deleteUser" class="space-y-6">
@@ -31,7 +38,7 @@ new class extends Component {
             <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
             <flux:subheading>
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                {{ __('Al eliminar tu cuenta perderás el acceso. Si existen pedidos o registros comerciales, conservaremos el historial necesario y anonimizaremos tus datos personales. Ingresa tu contraseña para confirmar.') }}
             </flux:subheading>
         </div>
 

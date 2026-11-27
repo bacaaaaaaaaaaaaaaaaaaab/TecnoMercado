@@ -38,6 +38,7 @@ class Producto extends Model
         return [
             'precio' => 'decimal:2',
             'activo' => 'boolean',
+            'pausada_hasta' => 'datetime',
         ];
     }
 

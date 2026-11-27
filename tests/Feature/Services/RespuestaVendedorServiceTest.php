@@ -110,7 +110,7 @@ test('el vendedor puede aceptar un producto y se descuenta el inventario', funct
         ->and($inventario->stock_fisico)->toBe(8)
         ->and($inventario->stock_reservado)->toBe(0)
         ->and($datos['solicitud']->fresh()->estado)->toBe('aceptado')
-        ->and(Notificacion::where('id_usuario', $datos['comprador']->id_usuario)->count())->toBe(1)
+        ->and(Notificacion::where('id_usuario', $datos['comprador']->id_usuario)->where('tipo', 'producto_aceptado')->count())->toBe(1)
         ->and(HistorialRespuestaProducto::count())->toBe(1);
 });
 
@@ -143,7 +143,7 @@ test('un producto no disponible puede dar de baja su publicación', function () 
             'estado_respuesta' => 'rechazado',
             'disponibilidad_producto' => false,
             'motivo_respuesta' => 'El producto ya fue vendido por fuera.',
-            'dar_de_baja_publicacion' => true,
+            'accion_publicacion' => 'retirar',
         ]);
 
     expect($datos['producto']->fresh()->activo)->toBeFalse()
@@ -172,7 +172,7 @@ test('mantener publicada una oferta no disponible exige justificación', functio
             'estado_respuesta' => 'rechazado',
             'disponibilidad_producto' => false,
             'motivo_respuesta' => 'No tengo existencias.',
-            'dar_de_baja_publicacion' => false,
+            'accion_publicacion' => 'mantener',
         ]))->toThrow(ValidationException::class);
 
     expect($datos['detalle']->fresh()->estado_respuesta)->toBe('pendiente');
@@ -216,5 +216,5 @@ test('un producto no puede recibir dos respuestas', function () {
     ))->toThrow(LogicException::class);
 
     expect(HistorialRespuestaProducto::count())->toBe(1)
-        ->and(Notificacion::count())->toBe(1);
+        ->and(Notificacion::where('id_usuario', $datos['comprador']->id_usuario)->where('tipo', 'producto_aceptado')->count())->toBe(1);
 });

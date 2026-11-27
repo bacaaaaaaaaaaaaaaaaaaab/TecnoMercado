@@ -23,6 +23,7 @@ class HistorialRespuestaProducto extends Model
         'dar_de_baja_publicacion',
         'justificacion_publicacion',
         'fecha_respuesta',
+        'accion_publicacion',
     ];
 
     protected function casts(): array
