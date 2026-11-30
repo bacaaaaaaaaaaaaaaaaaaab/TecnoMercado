@@ -8,16 +8,28 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('roles', function (Blueprint $table) {
-            $table->bigIncrements('id_rol');
-            $table->string('nombre', 50)->unique();
-            $table->string('descripcion', 255)->nullable();
+        Schema::create('usuario_roles', function (Blueprint $table) {
+            $table->unsignedBigInteger('id_usuario');
+            $table->unsignedBigInteger('id_rol');
+
             $table->timestamps();
+
+            $table->primary(['id_usuario', 'id_rol']);
+
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->cascadeOnDelete();
+
+            $table->foreign('id_rol')
+                ->references('id_rol')
+                ->on('roles')
+                ->cascadeOnDelete();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('roles');
+        Schema::dropIfExists('usuario_roles');
     }
 };
