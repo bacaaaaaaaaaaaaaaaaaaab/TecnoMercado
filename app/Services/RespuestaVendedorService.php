@@ -20,8 +20,7 @@ class RespuestaVendedorService
 {
     public function __construct(
         private readonly NotificacionService $notificacionService
-    ) {
-    }
+    ) {}
     /**
      * Registrar la respuesta del vendedor para un producto solicitado.
      */
@@ -290,7 +289,7 @@ class RespuestaVendedorService
             $resultado = $aceptado ? 'aceptó' : 'rechazó';
 
             $mensaje = "El vendedor {$resultado} el producto "
-                . "{$detalle->nombre_producto}.";
+                ."{$detalle->nombre_producto}.";
 
             if (! $aceptado) {
                 $mensaje .= " Motivo: {$detalle->motivo_respuesta}";
@@ -326,7 +325,6 @@ class RespuestaVendedorService
             ]);
         }, 3);
     }
-
 
     /**
      * Actualizar el estado agregado de la solicitud del vendedor.

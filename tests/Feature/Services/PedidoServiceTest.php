@@ -12,6 +12,7 @@ use App\Services\UsuarioService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 uses(DatabaseTransactions::class);
@@ -603,7 +604,7 @@ test('un fallo al reservar inventario revierte todo el pedido', function () {
 
     $fallarActualizacionInventario = true;
 
-    \Illuminate\Support\Facades\DB::connection()->beforeExecuting(
+    DB::connection()->beforeExecuting(
         function (string $query) use (&$fallarActualizacionInventario): void {
             $consulta = strtolower(ltrim($query));
 

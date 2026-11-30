@@ -9,19 +9,19 @@ use App\Models\Inventario;
 use App\Models\Notificacion;
 use App\Models\Pedido;
 use App\Models\PedidoVendedor;
-use App\Models\Vendedor;
-use App\Models\Usuario;
 use App\Models\Rol;
+use App\Models\Usuario;
+use App\Models\Vendedor;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class VencimientoPedidoService
 {
     public function __construct(
         private readonly NotificacionService $notificacionService
-    ) {
-    }
+    ) {}
+
     /**
      * Procesar todas las solicitudes de vendedor cuyo plazo terminó.
      */
@@ -84,7 +84,7 @@ class VencimientoPedidoService
                     ->keyBy('id_producto');
 
                 if ($productosBloqueados->count() !== $idsProductos->count()) {
-                    throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+                    throw new ModelNotFoundException;
                 }
 
                 $inventariosBloqueados = Inventario::query()
@@ -95,7 +95,7 @@ class VencimientoPedidoService
                     ->keyBy('id_producto');
 
                 if ($inventariosBloqueados->count() !== $idsProductos->count()) {
-                    throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+                    throw new ModelNotFoundException;
                 }
 
                 foreach ($detallesPendientes as $detalle) {
@@ -134,7 +134,7 @@ class VencimientoPedidoService
         ?Inventario $inventario
     ): void {
         if (! $inventario) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw new ModelNotFoundException;
         }
 
         $cantidad = (int) $detalle->cantidad;
@@ -489,5 +489,4 @@ class VencimientoPedidoService
             $solicitud->id_pedido_vendedor
         );
     }
-
 }

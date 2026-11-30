@@ -276,7 +276,7 @@ class ProductoService
      */
     private function obtenerVendedor(Usuario $usuario): Vendedor
     {
-        if (!$this->usuarioService->estaActivo($usuario)) {
+        if (! $this->usuarioService->estaActivo($usuario)) {
             throw new AuthorizationException(
                 'La cuenta debe estar activa para administrar productos.'
             );
@@ -308,7 +308,7 @@ class ProductoService
     {
         $categoria = Categoria::findOrFail($idCategoria);
 
-        if (!$categoria->activa) {
+        if (! $categoria->activa) {
             throw ValidationException::withMessages([
                 'id_categoria' => 'No se pueden publicar productos en una categoría inactiva.',
             ]);
@@ -320,7 +320,7 @@ class ProductoService
      */
     private function validarProductoActivo(Producto $producto): void
     {
-        if (!$producto->activo) {
+        if (! $producto->activo) {
             throw new AuthorizationException(
                 'No se puede editar un producto desactivado.'
             );

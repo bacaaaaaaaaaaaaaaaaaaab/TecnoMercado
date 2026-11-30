@@ -1,15 +1,12 @@
 <?php
 
 use App\Models\Categoria;
-use App\Models\Carrito;
-use App\Models\DetallePedido;
-use App\Models\ItemCarrito;
 use App\Models\Producto;
 use App\Models\Usuario;
 use App\Services\ProductoService;
 use App\Services\UsuarioService;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Validation\ValidationException;
 
@@ -282,7 +279,7 @@ test('no se puede eliminar un producto que tiene solicitudes asociadas', functio
         'cantidad' => 1,
         'precio_unitario_referencia' => $producto->precio,
     ]);
-})->throws(\Illuminate\Database\QueryException::class);
+})->throws(QueryException::class);
 
 test('un vendedor puede eliminar un producto sin referencias', function () {
     $usuario = crearVendedorParaPrueba();

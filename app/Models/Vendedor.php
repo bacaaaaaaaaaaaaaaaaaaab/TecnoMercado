@@ -30,7 +30,6 @@ class Vendedor extends Model
         ];
     }
 
-
     /**
      * Usuario propietario del perfil de vendedor.
      */
@@ -66,5 +65,4 @@ class Vendedor extends Model
             'id_vendedor'
         );
     }
-
 }

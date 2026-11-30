@@ -74,7 +74,7 @@ class UsuarioService
 
                 throw new AuthorizationException(
                     'Ya existe un perfil comercial para esta cuenta. '
-                    . 'Utiliza la opción de reactivación si está inactivo.'
+                    .'Utiliza la opción de reactivación si está inactivo.'
                 );
             }
 
@@ -92,6 +92,7 @@ class UsuarioService
                 $rolComprador->id_rol,
                 $rolVendedor->id_rol,
             ]);
+
             return $vendedor;
         });
     }
@@ -106,7 +107,7 @@ class UsuarioService
             $vendedor = $usuario->vendedor()->first();
 
             if (! $vendedor) {
-                throw (new ModelNotFoundException())
+                throw (new ModelNotFoundException)
                     ->setModel(Vendedor::class);
             }
 
@@ -132,7 +133,7 @@ class UsuarioService
             $vendedor = $usuario->vendedor()->first();
 
             if (! $vendedor) {
-                throw (new ModelNotFoundException())
+                throw (new ModelNotFoundException)
                     ->setModel(Vendedor::class);
             }
 
@@ -185,7 +186,6 @@ class UsuarioService
             && $usuario->eliminado_en === null;
     }
 
-
     /**
      * Obtener un rol existente por su nombre.
      */
@@ -196,7 +196,7 @@ class UsuarioService
             ->first();
 
         if (! $rol) {
-            throw (new ModelNotFoundException())
+            throw (new ModelNotFoundException)
                 ->setModel(Rol::class, [$nombreRol]);
         }
 
@@ -317,8 +317,8 @@ class UsuarioService
 
             $cuenta->forceFill([
                 'nombre' => 'Usuario eliminado',
-                'apellidos' => 'Cuenta #' . $idUsuario,
-                'correo' => 'eliminado+' . $idUsuario . '@tecnomercado.invalid',
+                'apellidos' => 'Cuenta #'.$idUsuario,
+                'correo' => 'eliminado+'.$idUsuario.'@tecnomercado.invalid',
                 'contrasena' => Str::random(64),
                 'correo_verificado_en' => null,
                 'activo' => false,
@@ -328,7 +328,7 @@ class UsuarioService
 
             if ($vendedor) {
                 $vendedor->forceFill([
-                    'nombre_comercial' => 'Tienda eliminada #' . $vendedor->id_vendedor,
+                    'nombre_comercial' => 'Tienda eliminada #'.$vendedor->id_vendedor,
                     'descripcion' => null,
                     'telefono_contacto' => null,
                     'estado' => 'inactivo',
@@ -342,5 +342,4 @@ class UsuarioService
             return false;
         });
     }
-
 }

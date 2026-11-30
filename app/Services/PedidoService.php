@@ -11,9 +11,9 @@ use App\Models\Vendedor;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Illuminate\Support\Facades\Gate;
 
 class PedidoService
 {
@@ -39,7 +39,6 @@ class PedidoService
 
         return DB::transaction(function () use ($comprador) {
             $comprador = $this->obtenerCompradorBloqueado($comprador);
-
 
             $carrito = $this->obtenerCarritoBloqueado($comprador);
 
@@ -68,7 +67,7 @@ class PedidoService
                 ->keyBy('id_producto');
 
             if ($productos->count() !== $idsProductos->count()) {
-                throw (new ModelNotFoundException())
+                throw (new ModelNotFoundException)
                     ->setModel(Producto::class);
             }
 
@@ -80,7 +79,7 @@ class PedidoService
                 ->keyBy('id_producto');
 
             if ($inventarios->count() !== $idsProductos->count()) {
-                throw (new ModelNotFoundException())
+                throw (new ModelNotFoundException)
                     ->setModel(Inventario::class);
             }
 
@@ -100,7 +99,7 @@ class PedidoService
                 ->keyBy('id_vendedor');
 
             if ($vendedores->count() !== $idsVendedores->count()) {
-                throw (new ModelNotFoundException())
+                throw (new ModelNotFoundException)
                     ->setModel(Vendedor::class);
             }
 
@@ -243,14 +242,14 @@ class PedidoService
             ->get();
 
         if ($carritos->isEmpty()) {
-            throw (new ModelNotFoundException())
+            throw (new ModelNotFoundException)
                 ->setModel(Carrito::class);
         }
 
         if ($carritos->count() > 1) {
             throw new LogicException(
                 'El comprador tiene más de un carrito registrado. '
-                . 'Debe corregirse esta inconsistencia.'
+                .'Debe corregirse esta inconsistencia.'
             );
         }
 
@@ -438,8 +437,8 @@ class PedidoService
     private function formatearCentavos(int $centavos): string
     {
         return intdiv($centavos, 100)
-            . '.'
-            . str_pad(
+            .'.'
+            .str_pad(
                 (string) ($centavos % 100),
                 2,
                 '0',

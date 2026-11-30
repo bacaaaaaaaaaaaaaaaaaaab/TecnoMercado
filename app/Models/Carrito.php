@@ -17,7 +17,6 @@ class Carrito extends Model
         'estado',
     ];
 
-
     /*** Usuario propietario del carrito.*/
     public function usuario(): BelongsTo
     {

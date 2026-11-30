@@ -99,7 +99,7 @@ class CarritoService
             }
 
             return $item->load('producto');
-        },3);
+        }, 3);
     }
 
     /**
@@ -181,7 +181,7 @@ class CarritoService
             $item->delete();
 
             return true;
-        },3 );
+        }, 3);
     }
 
     /**
@@ -226,8 +226,8 @@ class CarritoService
         }
 
         return intdiv($totalCentavos, 100)
-            . '.'
-            . str_pad(
+            .'.'
+            .str_pad(
                 (string) ($totalCentavos % 100),
                 2,
                 '0',
@@ -299,7 +299,7 @@ class CarritoService
         $carritos = $consulta->get();
 
         if ($carritos->isEmpty()) {
-            throw (new ModelNotFoundException())
+            throw (new ModelNotFoundException)
                 ->setModel(Carrito::class);
         }
 

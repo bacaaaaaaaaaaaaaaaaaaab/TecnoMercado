@@ -3,13 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
 
 class Usuario extends Authenticatable
 {
@@ -56,15 +55,12 @@ class Usuario extends Authenticatable
         ];
     }
 
-
-
-
     /**
      * Nombre completo del usuario.
      */
     public function getNameAttribute(): string
     {
-        return trim($this->nombre . ' ' . $this->apellidos);
+        return trim($this->nombre.' '.$this->apellidos);
     }
 
     /**
@@ -83,7 +79,7 @@ class Usuario extends Authenticatable
         $initials = Str::initials($this->name, true);
 
         return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1) . Str::substr($initials, -1)
+            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
 
@@ -156,7 +152,6 @@ class Usuario extends Authenticatable
 
     }
 
-
     /**
      * Carritos pertenecientes al usuario.
      */
@@ -204,5 +199,4 @@ class Usuario extends Authenticatable
             'id_usuario'
         );
     }
-
 }

@@ -72,7 +72,7 @@ class CategoriaService
                 'required',
                 'string',
                 'max:100',
-                'unique:categorias,nombre,' . $categoria->id_categoria . ',id_categoria',
+                'unique:categorias,nombre,'.$categoria->id_categoria.',id_categoria',
             ],
             'descripcion' => [
                 'nullable',

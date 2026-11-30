@@ -43,7 +43,7 @@ test('MySQL impide modificar desde otra conexión una fila bloqueada', function 
         try {
             $segundaConexion->exec(
                 'UPDATE usuarios SET activo = activo WHERE id_usuario = '
-                . (int) $id
+                .(int) $id
             );
 
             $this->fail(

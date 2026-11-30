@@ -6,8 +6,6 @@ use App\Models\HistorialRespuestaProducto;
 use App\Models\Inventario;
 use App\Models\ItemCarrito;
 use App\Models\Notificacion;
-use App\Models\Pedido;
-use App\Models\Producto;
 use App\Models\Usuario;
 use App\Services\PedidoService;
 use App\Services\ProductoService;

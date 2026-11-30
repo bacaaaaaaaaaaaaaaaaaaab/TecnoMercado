@@ -19,7 +19,7 @@ class VendedorService
         $vendedor = $usuario->vendedor()->first();
 
         if (! $vendedor) {
-            throw (new ModelNotFoundException())
+            throw (new ModelNotFoundException)
                 ->setModel(Vendedor::class);
         }
 

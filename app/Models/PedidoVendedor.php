@@ -89,5 +89,4 @@ class PedidoVendedor extends Model
             'id_pedido_vendedor'
         );
     }
-
 }

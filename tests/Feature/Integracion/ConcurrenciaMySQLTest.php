@@ -70,12 +70,12 @@ function comprobarBloqueoEntreConexiones(
         try {
             $secundaria->exec(
                 "UPDATE `{$tabla}` SET `{$columnaId}` = `{$columnaId}` "
-                . "WHERE `{$columnaId}` = " . (int) $id
+                ."WHERE `{$columnaId}` = ".(int) $id
             );
 
             test()->fail(
                 "La segunda conexión pudo escribir en {$tabla} "
-                . "mientras la primera conservaba el bloqueo."
+                .'mientras la primera conservaba el bloqueo.'
             );
         } catch (PDOException $exception) {
             expect((string) $exception->getCode())->toBe('HY000');

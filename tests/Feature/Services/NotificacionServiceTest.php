@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Notificacion;
 use App\Models\Usuario;
 use App\Services\NotificacionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

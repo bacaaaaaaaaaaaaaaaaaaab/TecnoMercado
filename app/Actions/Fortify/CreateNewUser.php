@@ -22,7 +22,7 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validar y registrar un nuevo usuario.
      *
-     * @param array<string, string> $input
+     * @param  array<string, string>  $input
      */
     public function create(array $input): Usuario
     {

@@ -112,7 +112,6 @@ test('un usuario no puede consultar un perfil comercial inexistente', function (
         ->toThrow(ModelNotFoundException::class);
 });
 
-
 test('un usuario no puede consultar el perfil de otro vendedor', function () {
     $propietario = Usuario::factory()->create();
     $otroUsuario = Usuario::factory()->create();

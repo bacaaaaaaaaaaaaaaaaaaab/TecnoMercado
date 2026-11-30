@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Usuario;
-use Laravel\Fortify\Features;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Laravel\Fortify\Features;
 
 uses(DatabaseTransactions::class);
 
@@ -43,8 +43,6 @@ test('new users can register with the buyer role and an active cart', function (
         'estado' => 'activo',
     ]);
 });
-
-
 
 test('public registration cannot assign the administrator role', function () {
     $response = $this->post(route('register.store'), [

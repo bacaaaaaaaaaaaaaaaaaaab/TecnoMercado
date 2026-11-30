@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Inventario;
+use App\Models\Producto;
 use App\Models\Usuario;
 use App\Models\Vendedor;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -149,7 +150,7 @@ class InventarioService
      */
     private function obtenerVendedorActivo(Usuario $usuario): Vendedor
     {
-        if (!$this->usuarioService->estaActivo($usuario)) {
+        if (! $this->usuarioService->estaActivo($usuario)) {
             throw new AuthorizationException(
                 'La cuenta debe estar activa para administrar inventarios.'
             );
@@ -175,7 +176,7 @@ class InventarioService
     ): Inventario {
         // Primero se bloquea el producto y después su inventario.
         // La propiedad se comprueba contra el perfil del usuario.
-        $producto = \App\Models\Producto::query()
+        $producto = Producto::query()
             ->whereKey($idProducto)
             ->lockForUpdate()
             ->firstOrFail();
