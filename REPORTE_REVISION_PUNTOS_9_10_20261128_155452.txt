@@ -1,0 +1,370 @@
+﻿
+[]
+Coincidencias encontradas: 0
+ESTADO: NO SE DETECTO EVIDENCIA ESTATICA.
+
+===========================================================================
+1. ESTADO GENERAL DEL REPOSITORIO
+===========================================================================
+Proyecto: C:\Proyectos\TecnoMercadoLaravel
+Fecha: 2026-11-28 15:54:56
+Archivos analizados: 124
+Líneas analizadas: 27750
+Rama actual: main
+Último commit: 892e66f docs: documenta cierre de etapa 7
+Cambios pendientes en Git:
+   M app/Services/CarritoService.php
+   M app/Services/InventarioService.php
+   M app/Services/ProductoService.php
+   M app/Services/RespuestaVendedorService.php
+   M tests/Feature/Services/PedidoServiceTest.php
+  ?? Reporte_Etapa_8_Autenticacion_Autorizacion.md
+  ?? app/Services/CarritoService.php.backup_bloqueos_20261128_101132
+  ?? app/Services/CarritoService.php.backup_concurrencia_20261128_100000
+  ?? contexto_tecnomercado.txt
+  ?? tests/Feature/Auth/InicioSesionTest.php
+  ?? tests/Feature/Integracion/
+  ?? tests/Feature/Policies/
+
+===========================================================================
+2. DOCUMENTACION Y PLAN DE LOS PUNTOS 9 Y 10
+===========================================================================
+
+[Planes, reportes y documentos relacionados con puntos 9 y 10]
+Archivos encontrados: 2
+  Reporte_avance_TecnoMercado.md
+  app\Services\CarritoService.php.backup_concurrencia_20261128_100000
+
+===========================================================================
+3. PUNTO 9 - TRANSACCIONES, CONCURRENCIA Y BLOQUEOS
+===========================================================================
+
+Servicio: CarritoService.php
+  Archivo encontrado.
+  Referencias a transacciones: 4
+  Referencias a bloqueos: 5
+  Declaraciones DB::transaction: 4
+    TX 55: return DB::transaction(function () use (
+    TX 114: return DB::transaction(function () use (
+    TX 162: return DB::transaction(function () use (
+    TX 192: return DB::transaction(function () use ($usuario) {
+    LOCK 75: ->lockForUpdate()
+    LOCK 123: ->lockForUpdate()
+    LOCK 170: ->lockForUpdate()
+    LOCK 292: $consulta->lockForUpdate();
+    LOCK 339: ->lockForUpdate()
+
+Servicio: InventarioService.php
+  Archivo encontrado.
+  Referencias a transacciones: 3
+  Referencias a bloqueos: 2
+  Declaraciones DB::transaction: 3
+    TX 62: return DB::transaction(function () use (
+    TX 95: return DB::transaction(function () use (
+    TX 122: return DB::transaction(function () use (
+    LOCK 180: ->lockForUpdate()
+    LOCK 185: ->lockForUpdate()
+
+Servicio: PedidoService.php
+  Archivo encontrado.
+  Referencias a transacciones: 2
+  Referencias a bloqueos: 13
+  Declaraciones DB::transaction: 2
+    TX 40: return DB::transaction(function () use ($comprador) {
+    TX 40: $procesada = DB::transaction(function () use ($idSolicitud) {
+    LOCK 48: ->lockForUpdate()
+    LOCK 66: ->lockForUpdate()
+    LOCK 78: ->lockForUpdate()
+    LOCK 98: ->lockForUpdate()
+    LOCK 116: ->lockForUpdate()
+    LOCK 214: ->lockForUpdate()
+    LOCK 242: ->lockForUpdate()
+    LOCK 43: ->lockForUpdate()
+    LOCK 61: ->lockForUpdate()
+    LOCK 104: ->lockForUpdate()
+    LOCK 197: ->lockForUpdate()
+    LOCK 275: ->lockForUpdate()
+
+Servicio: RespuestaVendedorService.php
+  Archivo encontrado.
+  Referencias a transacciones: 1
+  Referencias a bloqueos: 6
+  Declaraciones DB::transaction: 1
+    TX 98: return DB::transaction(function () use (
+    LOCK 111: ->lockForUpdate()
+    LOCK 116: ->lockForUpdate()
+    LOCK 120: ->lockForUpdate()
+    LOCK 125: ->lockForUpdate()
+    LOCK 164: ->lockForUpdate()
+    LOCK 169: ->lockForUpdate()
+
+Servicio: VencimientoPedidoService.php
+  Archivo encontrado.
+  Referencias a transacciones: 1
+  Referencias a bloqueos: 6
+  Declaraciones DB::transaction: 1
+    TX 40: $procesada = DB::transaction(function () use ($idSolicitud) {
+    LOCK 43: ->lockForUpdate()
+    LOCK 61: ->lockForUpdate()
+    LOCK 104: ->lockForUpdate()
+    LOCK 197: ->lockForUpdate()
+    LOCK 275: ->lockForUpdate()
+    LOCK 392: ->lockForUpdate()
+
+Servicio: ProductoService.php
+  Archivo encontrado.
+  Referencias a transacciones: 3
+  Referencias a bloqueos: 1
+  Declaraciones DB::transaction: 3
+    TX 62: return DB::transaction(function () use (
+    TX 115: return DB::transaction(function () use (
+    TX 196: DB::transaction(function () use ($producto) {
+    LOCK 199: ->lockForUpdate()
+
+===========================================================================
+4. PUNTO 9 - EVIDENCIA DE PRUEBAS EXISTENTES (SIN EJECUTAR)
+===========================================================================
+
+[Pruebas de concurrencia, bloqueos y transacciones]
+Archivos encontrados: 2
+  tests\Feature\Integracion\BloqueosMySQLTest.php
+  tests\Feature\Integracion\ProductoRollbackTest.php
+
+===========================================================================
+5. PUNTO 10 - FACTORIES NECESARIAS
+===========================================================================
+
+[Factories disponibles]
+Archivos encontrados: 2
+  database\factories\UserFactory.php
+  database\factories\UsuarioFactory.php
+
+===========================================================================
+6. PUNTO 10 - PRUEBAS AUTOMATIZADAS POR MODULO
+===========================================================================
+
+[Pruebas de servicios]
+Archivos encontrados: 29
+  tests\Feature\DashboardTest.php
+  tests\Feature\ExampleTest.php
+  tests\Feature\Auth\AuthenticationTest.php
+  tests\Feature\Auth\EmailVerificationTest.php
+  tests\Feature\Auth\InicioSesionTest.php
+  tests\Feature\Auth\PasswordConfirmationTest.php
+  tests\Feature\Auth\PasswordResetTest.php
+  tests\Feature\Auth\RegistrationTest.php
+  tests\Feature\Auth\TwoFactorChallengeTest.php
+  tests\Feature\Integracion\BloqueosMySQLTest.php
+  tests\Feature\Integracion\ProductoRollbackTest.php
+  tests\Feature\Jobs\EnviarCorreoNotificacionTest.php
+  tests\Feature\Policies\AutorizacionPoliciesTest.php
+  tests\Feature\Services\CarritoServiceTest.php
+  tests\Feature\Services\CategoriaServiceTest.php
+  tests\Feature\Services\FavoritoServiceTest.php
+  tests\Feature\Services\InventarioServiceTest.php
+  tests\Feature\Services\NotificacionServiceTest.php
+  tests\Feature\Services\PedidoServiceTest.php
+  tests\Feature\Services\ProductoServiceTest.php
+  tests\Feature\Services\ReactivacionPublicacionServiceTest.php
+  tests\Feature\Services\RespuestaVendedorServiceTest.php
+  tests\Feature\Services\UsuarioServiceTest.php
+  tests\Feature\Services\VencimientoPedidoServiceTest.php
+  tests\Feature\Services\VendedorServiceTest.php
+  tests\Feature\Settings\ProfileUpdateTest.php
+  tests\Feature\Settings\SecurityTest.php
+  tests\Feature\Settings\SeguridadCuentaTest.php
+  tests\Unit\ExampleTest.php
+
+[Pruebas de integración]
+Archivos encontrados: 0
+ESTADO: NO DETECTADO.
+
+===========================================================================
+7. PUNTO 10 - MATRIZ DE ROLES Y OPERACIONES
+===========================================================================
+
+[Policies existentes]
+Archivos encontrados: 3
+  app\Policies\PedidoPolicy.php
+  app\Policies\PedidoVendedorPolicy.php
+  app\Policies\ProductoPolicy.php
+
+===========================================================================
+8. PUNTO 10 - INTEGRACION DE MODULOS
+===========================================================================
+
+Módulo: UsuarioService
+  app\Services\UsuarioService.php
+  tests\Feature\Services\UsuarioServiceTest.php
+
+Módulo: VendedorService
+  app\Services\VendedorService.php
+  tests\Feature\Services\VendedorServiceTest.php
+
+Módulo: ProductoService
+  app\Services\ProductoService.php
+  tests\Feature\Services\ProductoServiceTest.php
+
+Módulo: CategoriaService
+  app\Services\CategoriaService.php
+  tests\Feature\Services\CategoriaServiceTest.php
+
+Módulo: InventarioService
+  app\Services\InventarioService.php
+  tests\Feature\Services\InventarioServiceTest.php
+
+Módulo: CarritoService
+  app\Services\CarritoService.php
+  tests\Feature\Services\CarritoServiceTest.php
+
+Módulo: PedidoService
+  app\Services\PedidoService.php
+  tests\Feature\Services\PedidoServiceTest.php
+
+Módulo: RespuestaVendedorService
+  app\Services\RespuestaVendedorService.php
+  tests\Feature\Services\RespuestaVendedorServiceTest.php
+
+Módulo: VencimientoPedidoService
+  app\Services\VencimientoPedidoService.php
+  tests\Feature\Services\VencimientoPedidoServiceTest.php
+
+Módulo: NotificacionService
+  app\Services\NotificacionService.php
+  tests\Feature\Services\NotificacionServiceTest.php
+
+===========================================================================
+9. PUNTO 10 - ESCENARIO INTEGRAL DE 17 PASOS
+===========================================================================
+
+===========================================================================
+10. PUNTO 10 - CUATRO ESCENARIOS NEGATIVOS
+===========================================================================
+
+1. Producto sin stock suficiente
+Coincidencias relacionadas: 306
+  app\Http\Middleware\VerificarCuentaActiva.php:30 'correo' => 'Tu cuenta no estÃ¡ disponible para iniciar sesiÃ³n.',
+  app\Models\Inventario.php:19 'stock_fisico',
+  app\Models\Inventario.php:20 'stock_reservado',
+  app\Models\Inventario.php:26 'stock_fisico' => 'integer',
+  app\Models\Inventario.php:27 'stock_reservado' => 'integer',
+  app\Models\Inventario.php:32 * Calcula las unidades disponibles para venta.
+  app\Models\Inventario.php:34 protected function stockDisponible(): Attribute
+  app\Models\Inventario.php:37 get: fn (): int => $this->stock_fisico - $this->stock_reservado
+  app\Services\CarritoService.php:62 $producto = $this->obtenerProductoDisponible(
+  app\Services\CarritoService.php:70 $stockDisponible = $inventario->stock_fisico
+  app\Services\CarritoService.php:71 - $inventario->stock_reservado;
+  app\Services\CarritoService.php:81 if ($nuevaCantidad > $stockDisponible) {
+
+2. Cuenta inactiva
+Coincidencias relacionadas: 406
+  app\Actions\Fortify\CreateNewUser.php:40 'activo' => true,
+  app\Actions\Fortify\CreateNewUser.php:50 'estado' => 'activo',
+  app\Http\Middleware\VerificarCuentaActiva.php:19 || ! $cuentaActualizada->activo
+  app\Models\Producto.php:33 'activo',
+  app\Models\Producto.php:40 'activo' => 'boolean',
+  app\Models\Usuario.php:36 'activo',
+  app\Models\Usuario.php:55 'activo' => 'boolean',
+  app\Policies\PedidoPolicy.php:12 return $usuario->activo && $usuario->eliminado_en === null;
+  app\Policies\PedidoPolicy.php:17 if (! $usuario->activo || $usuario->eliminado_en !== null) {
+  app\Policies\PedidoPolicy.php:27 if (! $usuario->activo || $usuario->eliminado_en !== null) {
+  app\Policies\PedidoVendedorPolicy.php:13 if (! $usuario->activo || $usuario->eliminado_en !== null) {
+  app\Policies\PedidoVendedorPolicy.php:25 if (! $usuario->activo || $usuario->eliminado_en !== null) {
+
+3. Permiso o rol incorrecto
+Coincidencias relacionadas: 570
+  AGENTS.md:63 2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
+  AGENTS.md:87 - Always use curly braces for control structures, even for single-line bodies.
+  AGENTS.md:115 - Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
+  app\Actions\Fortify\CreateNewUser.php:43 $this->usuarioService->asignarRol(
+  app\Http\Controllers\Controller.php:3 namespace App\Http\Controllers;
+  app\Http\Controllers\Controller.php:5 abstract class Controller
+  app\Http\Middleware\VerificarRol.php:9 class VerificarRol
+  app\Http\Middleware\VerificarRol.php:12 * Comprobar que el usuario tenga alguno de los roles requeridos.
+  app\Http\Middleware\VerificarRol.php:17 string ...$roles
+  app\Http\Middleware\VerificarRol.php:21 if (! $usuario || empty($roles)) {
+  app\Http\Middleware\VerificarRol.php:25 $tieneRol = $usuario->roles()
+  app\Http\Middleware\VerificarRol.php:26 ->whereIn('roles.nombre', $roles)
+
+4. Vendedor rechaza la solicitud
+Coincidencias relacionadas: 225
+  app\Models\Inventario.php:20 'stock_reservado',
+  app\Models\Inventario.php:27 'stock_reservado' => 'integer',
+  app\Models\Inventario.php:37 get: fn (): int => $this->stock_fisico - $this->stock_reservado
+  app\Services\CarritoService.php:71 - $inventario->stock_reservado;
+  app\Services\CarritoService.php:135 - $inventario->stock_reservado;
+  app\Services\InventarioService.php:37 $inventario->stock_fisico - $inventario->stock_reservado
+  app\Services\InventarioService.php:72 if ($datos['stock_fisico'] < $inventario->stock_reservado) {
+  app\Services\InventarioService.php:134 if ($nuevoStock < $inventario->stock_reservado) {
+  app\Services\InventarioService.php:215 $inventario->stock_fisico - $inventario->stock_reservado
+  app\Services\PedidoService.php:185 $inventario->stock_reservado += $detalle['cantidad'];
+  app\Services\PedidoService.php:332 $stockReservado = (int) $inventario->stock_reservado;
+  app\Services\ProductoService.php:83 'stock_reservado' => 0,
+
+===========================================================================
+11. NOTIFICACIONES Y PROCESOS AUTOMATICOS
+===========================================================================
+
+===========================================================================
+12. REGLAS DE NEGOCIO RELACIONADAS
+===========================================================================
+
+===========================================================================
+13. RUTAS, CONTROLADORES Y ACCIONES
+===========================================================================
+
+[Controladores del proyecto]
+Archivos encontrados: 1
+  app\Http\Controllers\Controller.php
+
+===========================================================================
+14. RESUMEN DE ARCHIVOS CLAVE
+===========================================================================
+[ENCONTRADO] app/Services/CarritoService.php
+[ENCONTRADO] app/Services/InventarioService.php
+[ENCONTRADO] app/Services/PedidoService.php
+[ENCONTRADO] app/Services/RespuestaVendedorService.php
+[ENCONTRADO] app/Services/VencimientoPedidoService.php
+[ENCONTRADO] app/Services/ProductoService.php
+[ENCONTRADO] app/Services/NotificacionService.php
+[ENCONTRADO] tests/Feature/Integracion/BloqueosMySQLTest.php
+[ENCONTRADO] tests/Feature/Integracion/ProductoRollbackTest.php
+[ENCONTRADO] tests/Feature/Services/PedidoServiceTest.php
+[ENCONTRADO] database/factories
+[ENCONTRADO] app/Policies
+[ENCONTRADO] routes/web.php
+[ENCONTRADO] routes/console.php
+
+===========================================================================
+15. CRITERIOS QUE DEBEN QUEDAR CERRADOS
+===========================================================================
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: transacciones completas en los seis servicios críticos.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: bloqueos de filas en operaciones que compiten por los mismos registros.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: orden consistente de adquisición de bloqueos.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: reintentos de transacciones ante deadlocks cuando corresponda.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: consistencia entre stock físico, reservado y disponible.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: operaciones atómicas y rollback ante errores.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 9: evidencia de concurrencia con conexiones independientes.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: factories necesarias para los módulos involucrados.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: pruebas automatizadas positivas por módulo.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: pruebas automatizadas negativas por módulo.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: matriz de administrador, comprador y vendedor frente a operaciones.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: autorización integrada en operaciones y rutas.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: integración de usuario, vendedor, producto, inventario y carrito.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: integración de pedido, respuesta del vendedor y vencimiento.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: notificaciones relacionadas con los cambios de estado.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: escenario integral completo de 17 pasos.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: escenario negativo de stock insuficiente.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: escenario negativo de cuenta inactiva.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: escenario negativo de permiso incorrecto.
+[PENDIENTE DE CONFIRMAR EN REVISION FINAL] Punto 10: escenario negativo de rechazo del vendedor.
+
+IMPORTANTE:
+Este informe identifica evidencia estática en archivos y código.
+Una coincidencia no demuestra por sí sola que una funcionalidad esté completa.
+La ausencia de coincidencias tampoco demuestra por sí sola que no exista.
+No se ejecutaron pruebas ni se modificó ningún archivo del proyecto.
+
+Total de archivos inspeccionados: 124
+Total de líneas inspeccionadas: 27750
+Reporte generado: C:\Proyectos\TecnoMercadoLaravel\REPORTE_REVISION_PUNTOS_9_10_20261128_155452.txt

@@ -11,6 +11,7 @@ use App\Models\Producto;
 use App\Models\Usuario;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -115,6 +116,48 @@ class RespuestaVendedorService
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            if (
+                (int) $detalle->id_pedido_vendedor
+                !== (int) $solicitud->id_pedido_vendedor
+            ) {
+                throw new LogicException(
+                    'El detalle no pertenece a la solicitud bloqueada.'
+                );
+            }
+
+            if (! in_array($solicitud->estado, ['pendiente', 'en_proceso'], true)) {
+                throw new LogicException(
+                    'La solicitud ya fue cerrada y no admite nuevas respuestas.'
+                );
+            }
+
+            if (
+                $solicitud->fecha_limite_respuesta
+                && ! $solicitud->fecha_limite_respuesta->isFuture()
+            ) {
+                throw new LogicException(
+                    'El plazo de respuesta ha vencido.'
+                );
+            }
+
+            if ($detalle->estado_respuesta !== 'pendiente') {
+                throw new LogicException(
+                    'Este producto ya tiene una respuesta registrada.'
+                );
+            }
+
+            // Orden compartido de recursos:
+            // producto -> inventario -> vendedor -> usuario vendedor.
+            $producto = Producto::query()
+                ->whereKey($detalle->id_producto)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $inventario = Inventario::query()
+                ->where('id_producto', $producto->id_producto)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $vendedor = $solicitud->vendedor()
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -133,6 +176,14 @@ class RespuestaVendedorService
                 );
             }
 
+            // Aplicar la Policy utilizando los registros bloqueados.
+            $solicitud->setRelation('vendedor', $vendedor);
+
+            Gate::forUser($usuarioVendedor)->authorize(
+                'update',
+                $solicitud
+            );
+
             if (! $usuarioVendedor->activo || ! $usuario->activo) {
                 throw new AuthorizationException(
                     'La cuenta del vendedor debe estar activa.'
@@ -144,22 +195,6 @@ class RespuestaVendedorService
                     'El perfil de vendedor debe estar activo.'
                 );
             }
-
-            if ($detalle->estado_respuesta !== 'pendiente') {
-                throw new LogicException(
-                    'Este producto ya tiene una respuesta registrada.'
-                );
-            }
-
-            $producto = Producto::query()
-                ->whereKey($detalle->id_producto)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $inventario = Inventario::query()
-                ->where('id_producto', $producto->id_producto)
-                ->lockForUpdate()
-                ->firstOrFail();
 
             $cantidad = (int) $detalle->cantidad;
 

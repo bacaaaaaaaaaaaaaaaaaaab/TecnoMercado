@@ -79,7 +79,7 @@ class InventarioService
             $inventario->save();
 
             return $this->refrescarInventario($inventario);
-        });
+        }, 3);
     }
 
     /**
@@ -106,7 +106,7 @@ class InventarioService
             $inventario->save();
 
             return $this->refrescarInventario($inventario);
-        });
+        }, 3);
     }
 
     /**
@@ -141,7 +141,7 @@ class InventarioService
             $inventario->save();
 
             return $this->refrescarInventario($inventario);
-        });
+        }, 3);
     }
 
     /**
@@ -173,17 +173,48 @@ class InventarioService
         Usuario $usuario,
         int $idProducto
     ): Inventario {
-        $vendedor = $this->obtenerVendedorActivo($usuario);
-
-        $producto = $vendedor->productos()
+        // Primero se bloquea el producto y después su inventario.
+        // La propiedad se comprueba contra el perfil del usuario.
+        $producto = \App\Models\Producto::query()
             ->whereKey($idProducto)
             ->lockForUpdate()
             ->firstOrFail();
 
-        return Inventario::query()
+        $inventario = Inventario::query()
             ->where('id_producto', $producto->id_producto)
             ->lockForUpdate()
             ->firstOrFail();
+
+        // Orden compartido: producto -> inventario -> vendedor -> usuario vendedor.
+        $vendedor = Vendedor::query()
+            ->whereKey($producto->id_vendedor)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $usuarioBloqueado = Usuario::query()
+            ->whereKey($vendedor->id_usuario)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ((int) $vendedor->id_usuario !== (int) $usuario->id_usuario) {
+            throw new AuthorizationException(
+                'No tienes autorización para modificar el inventario de este producto.'
+            );
+        }
+
+        if (! $this->usuarioService->estaActivo($usuarioBloqueado)) {
+            throw new AuthorizationException(
+                'La cuenta debe estar activa para administrar inventarios.'
+            );
+        }
+
+        if ($vendedor->estado !== 'activo') {
+            throw new AuthorizationException(
+                'El perfil de vendedor debe estar activo para modificar inventarios.'
+            );
+        }
+
+        return $inventario;
     }
 
     /**

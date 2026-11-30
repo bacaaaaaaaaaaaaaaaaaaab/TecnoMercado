@@ -88,7 +88,7 @@ class ProductoService
                 'inventario',
                 'vendedor',
             ]);
-        });
+        }, 3);
     }
 
     /**
@@ -136,7 +136,7 @@ class ProductoService
                 'inventario',
                 'vendedor',
             ]);
-        });
+        }, 3);
     }
 
     /**
@@ -212,7 +212,7 @@ class ProductoService
             }
 
             $producto->delete();
-        });
+        }, 3);
     }
 
     /**

@@ -59,6 +59,15 @@ class CarritoService
         ) {
             $carrito = $this->obtenerCarritoBloqueado($usuario);
 
+            // Orden de bloqueos:
+            // carrito -> item_carrito -> producto -> inventario.
+            // Coincide con el orden utilizado al generar pedidos.
+
+            $item = $carrito->items()
+                ->where('id_producto', $idProducto)
+                ->lockForUpdate()
+                ->first();
+
             $producto = $this->obtenerProductoDisponible(
                 $idProducto
             );
@@ -69,11 +78,6 @@ class CarritoService
 
             $stockDisponible = $inventario->stock_fisico
                 - $inventario->stock_reservado;
-
-            $item = $carrito->items()
-                ->where('id_producto', $producto->id_producto)
-                ->lockForUpdate()
-                ->first();
 
             $cantidadActual = $item?->cantidad ?? 0;
             $nuevaCantidad = $cantidadActual + $cantidad;
@@ -95,7 +99,7 @@ class CarritoService
             }
 
             return $item->load('producto');
-        });
+        },3);
     }
 
     /**
@@ -144,7 +148,7 @@ class CarritoService
             $item->save();
 
             return $item->load('producto');
-        });
+        }, 3);
     }
 
     /**
@@ -177,7 +181,7 @@ class CarritoService
             $item->delete();
 
             return true;
-        });
+        },3 );
     }
 
     /**
@@ -193,7 +197,7 @@ class CarritoService
             $carrito = $this->obtenerCarritoBloqueado($usuario);
 
             return $carrito->items()->delete();
-        });
+        }, 3);
     }
 
     /**
@@ -325,6 +329,7 @@ class CarritoService
         return Producto::query()
             ->whereKey($idProducto)
             ->where('activo', true)
+            ->lockForUpdate()
             ->firstOrFail();
     }
 

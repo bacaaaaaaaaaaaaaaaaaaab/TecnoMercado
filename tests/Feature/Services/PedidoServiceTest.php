@@ -577,3 +577,62 @@ test('al generar un pedido se notifica al comprador y a cada vendedor', function
             ->toBe($solicitud->id_pedido_vendedor);
     }
 });
+
+test('un fallo al reservar inventario revierte todo el pedido', function () {
+    $comprador = crearCompradorParaPedidoTest();
+    $vendedor = crearVendedorParaPedidoTest();
+
+    $producto = crearProductoParaPedidoTest(
+        $vendedor,
+        150.00,
+        10
+    );
+
+    agregarProductoParaPedidoTest(
+        $comprador,
+        $producto,
+        2
+    );
+
+    $carrito = $comprador->carritos()->firstOrFail();
+    $inventario = $producto->inventario()->firstOrFail();
+
+    $pedidosAntes = Pedido::count();
+    $notificacionesCompradorAntes = $comprador->notificaciones()->count();
+    $notificacionesVendedorAntes = $vendedor->notificaciones()->count();
+
+    $fallarActualizacionInventario = true;
+
+    \Illuminate\Support\Facades\DB::connection()->beforeExecuting(
+        function (string $query) use (&$fallarActualizacionInventario): void {
+            $consulta = strtolower(ltrim($query));
+
+            if (
+                $fallarActualizacionInventario
+                && str_starts_with($consulta, 'update `inventarios`')
+            ) {
+                $fallarActualizacionInventario = false;
+
+                throw new RuntimeException(
+                    'Fallo controlado durante la reserva del inventario.'
+                );
+            }
+        }
+    );
+
+    expect(fn () => app(PedidoService::class)->generarDesdeCarrito(
+        $comprador
+    ))->toThrow(RuntimeException::class);
+
+    $inventario->refresh();
+    $carrito->refresh();
+
+    expect(Pedido::count())->toBe($pedidosAntes)
+        ->and($comprador->notificaciones()->count())
+        ->toBe($notificacionesCompradorAntes)
+        ->and($vendedor->notificaciones()->count())
+        ->toBe($notificacionesVendedorAntes)
+        ->and($inventario->stock_fisico)->toBe(10)
+        ->and($inventario->stock_reservado)->toBe(0)
+        ->and($carrito->items()->count())->toBe(1);
+});

@@ -68,8 +68,41 @@ class VencimientoPedidoService
                     return false;
                 }
 
+                // Bloqueo por lotes para respetar el orden global:
+                // productos ascendentes -> inventarios ascendentes.
+                $idsProductos = $detallesPendientes
+                    ->pluck('id_producto')
+                    ->unique()
+                    ->sort()
+                    ->values();
+
+                $productosBloqueados = DB::table('productos')
+                    ->whereIn('id_producto', $idsProductos)
+                    ->orderBy('id_producto')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id_producto');
+
+                if ($productosBloqueados->count() !== $idsProductos->count()) {
+                    throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+                }
+
+                $inventariosBloqueados = Inventario::query()
+                    ->whereIn('id_producto', $idsProductos)
+                    ->orderBy('id_producto')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id_producto');
+
+                if ($inventariosBloqueados->count() !== $idsProductos->count()) {
+                    throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+                }
+
                 foreach ($detallesPendientes as $detalle) {
-                    $this->rechazarDetallePorVencimiento($detalle);
+                    $this->rechazarDetallePorVencimiento(
+                        $detalle,
+                        $inventariosBloqueados->get($detalle->id_producto)
+                    );
                 }
 
                 $this->actualizarEstadoSolicitud($solicitud);
@@ -97,12 +130,12 @@ class VencimientoPedidoService
      * Rechazar un detalle pendiente y liberar su reserva.
      */
     private function rechazarDetallePorVencimiento(
-        DetallePedido $detalle
+        DetallePedido $detalle,
+        ?Inventario $inventario
     ): void {
-        $inventario = Inventario::query()
-            ->where('id_producto', $detalle->id_producto)
-            ->lockForUpdate()
-            ->firstOrFail();
+        if (! $inventario) {
+            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+        }
 
         $cantidad = (int) $detalle->cantidad;
 
@@ -192,8 +225,14 @@ class VencimientoPedidoService
     private function registrarIncidencia(
         PedidoVendedor $solicitud
     ): void {
+        // Orden compartido: vendedor -> usuario vendedor.
         $vendedor = Vendedor::query()
             ->whereKey($solicitud->id_vendedor)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        Usuario::query()
+            ->whereKey($vendedor->id_usuario)
             ->lockForUpdate()
             ->firstOrFail();
 
