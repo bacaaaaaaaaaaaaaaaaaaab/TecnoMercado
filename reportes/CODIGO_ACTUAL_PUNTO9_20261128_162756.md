@@ -4652,7 +4652,6 @@ class Usuario extends Authenticatable
             'id_usuario'
         );
     }
-
     /**
      * Registros de historial en los que el usuario fue responsable.
      */
@@ -4664,7 +4663,6 @@ class Usuario extends Authenticatable
             'id_usuario'
         );
     }
-
     /**
      * Notificaciones recibidas por el usuario.
      */
@@ -4676,8 +4674,5 @@ class Usuario extends Authenticatable
             'id_usuario'
         );
     }
-
 }
-
 ```
-

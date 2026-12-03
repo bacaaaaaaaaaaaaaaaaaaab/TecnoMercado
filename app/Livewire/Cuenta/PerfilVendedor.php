@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\DetallePedido;
 use App\Models\Usuario;
 use Livewire\Component;
 
@@ -23,12 +24,51 @@ class PerfilVendedor extends Component
         $usuario = auth()->user();
 
         $vendedor = $usuario->vendedor()
-            ->withCount(['productos', 'pedidosVendedor'])
+            ->withCount([
+                'productos as productos_publicados_count' => fn ($consulta) =>
+                $consulta->where('activo', true),
+
+                'pedidosVendedor as solicitudes_pendientes_count' => fn ($consulta) =>
+                $consulta->whereIn('estado', ['pendiente', 'en_proceso']),
+            ])
             ->firstOrFail();
+
+        // Ventas concretadas: pedidos que ya fueron entregados.
+        $ventasConcretadas = $vendedor->pedidosVendedor()
+            ->where('estado', 'entregado')
+            ->count();
+
+        // Productos vendidos: cantidades aceptadas de pedidos entregados.
+        $productosVendidos = DetallePedido::query()
+            ->whereHas('pedidoVendedor', function ($consulta) use ($vendedor) {
+                $consulta->where('id_vendedor', $vendedor->id_vendedor)
+                    ->where('estado', 'entregado');
+            })
+            ->where('estado_respuesta', 'aceptado')
+            ->sum('cantidad');
+
+        // Ingresos totales: precio de referencia por cantidad.
+        $ingresosTotales = DetallePedido::query()
+            ->whereHas('pedidoVendedor', function ($consulta) use ($vendedor) {
+                $consulta->where('id_vendedor', $vendedor->id_vendedor)
+                    ->where('estado', 'entregado');
+            })
+            ->where('estado_respuesta', 'aceptado')
+            ->selectRaw(
+                'COALESCE(SUM(cantidad * precio_unitario_referencia), 0) AS total'
+            )
+            ->value('total');
+
+        $estadisticas = [
+            'ventas_concretadas' => $ventasConcretadas,
+            'productos_vendidos' => $productosVendidos,
+            'ingresos_totales' => $ingresosTotales,
+        ];
 
         return view('livewire.cuenta.perfil-vendedor', [
             'usuario' => $usuario,
             'vendedor' => $vendedor,
+            'estadisticas' => $estadisticas,
         ])->layout('layouts.tienda', [
             'title' => 'Panel del vendedor',
         ]);

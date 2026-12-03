@@ -33,7 +33,7 @@ class Inicio extends Component
     {
         return Categoria::query()
             ->where('activa', true)
-            ->orderBy('nombre')
+            ->orderBy('id_categoria')
             ->get();
     }
 
