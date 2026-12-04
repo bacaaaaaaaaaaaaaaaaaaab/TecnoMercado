@@ -1,164 +1,223 @@
-<div>
-    {{-- Barra superior --}}
-    <header>
-        <a href="{{ route('home') }}">
-            KUBI
-        </a>
+<div class="min-h-screen bg-slate-50 text-slate-900">
 
-        {{-- Buscador --}}
-        <div>
-            <label for="busqueda">Buscar productos</label>
+    {{-- ENCABEZADO PRINCIPAL --}}
+    <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 sm:flex-row">
 
-            <input
-                id="busqueda"
-                type="search"
-                wire:model.live.debounce.350ms="busqueda"
-                placeholder="Buscar productos..."
-            >
-        </div>
+            <a href="{{ route('home') }}"
+               class="shrink-0 text-3xl font-bold tracking-tight">
+                //KUBI\\
+            </a>
 
-        {{-- Sesión --}}
-        <div>
-            @auth
-                <a href="{{ route('cuenta.perfil') }}">
-                    Mi cuenta
-                </a>
-            @else
-                <a href="{{ route('login') }}">
-                    Iniciar sesión
-                </a>
-            @endauth
+            <div class="w-full flex-1 sm:px-8">
+                <label for="busqueda" class="sr-only">
+                    Buscar productos
+                </label>
+
+                <input
+                    id="busqueda"
+                    type="search"
+                    wire:model.live.debounce.350ms="busqueda"
+                    placeholder="Buscar productos..."
+                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                >
+            </div>
+
+            <div class="shrink-0">
+                @auth
+                    <a href="{{ route('cuenta.perfil') }}"
+                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                        Mi cuenta
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                        Iniciar sesión
+                    </a>
+                @endauth
+            </div>
         </div>
     </header>
 
-    {{-- Navegación y categorías --}}
-    <div>
-        {{-- Menú de categorías --}}
-        <div
-            x-data="{ abierto: false }"
-            @click.outside="abierto = false"
-        >
-            <button
-                type="button"
-                @click="abierto = !abierto"
-                :aria-expanded="abierto"
-            >
-                Categorías
-            </button>
+    {{-- SEGUNDA BARRA DE NAVEGACIÓN (CENTRADA) --}}
+    <nav class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-center gap-12 overflow-x-auto px-4 py-3 text-sm font-medium whitespace-nowrap">
 
-            <div x-cloak x-show="abierto" x-transition>
-                <p>Explorar categorías</p>
-
-                <ul>
-                    <li>
-                        <button
-                            type="button"
-                            wire:click="seleccionarCategoria(null)"
-                            @click="abierto = false"
-                        >
-                            Todas las categorías
-                        </button>
-                    </li>
+            {{-- SELECTOR DE CATEGORÍAS --}}
+            <div class="shrink-0">
+                <select
+                    id="categoria"
+                    wire:model.live="categoriaSeleccionada"
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                >
+                    <option value="">Categorías</option>
 
                     @foreach ($this->categorias as $categoria)
-                        <li wire:key="menu-categoria-{{ $categoria->id_categoria }}">
-                            <button
-                                type="button"
-                                wire:click="seleccionarCategoria({{ $categoria->id_categoria }})"
-                                @click="abierto = false"
-                            >
-                                {{ $categoria->nombre }}
-                            </button>
-                        </li>
+                        <option value="{{ $categoria->id_categoria }}">
+                            {{ $categoria->nombre }}
+                        </option>
                     @endforeach
-                </ul>
+                </select>
             </div>
+
+            {{-- ENLACES DE NAVEGACIÓN --}}
+            <a href="{{ route('home') }}" class="shrink-0 text-slate-900">
+                Inicio
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Carrito
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Notificaciones
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Favoritos
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Mis pedidos
+            </a>
+
         </div>
+    </nav>
 
-        {{-- Navegación --}}
-        <nav>
-            <a href="{{ route('home') }}">Inicio</a>
-            <a href="#">Carrito</a>
-            <a href="#">Notificaciones</a>
-            <a href="#">Favoritos</a>
-            <a href="#">Mis pedidos</a>
-        </nav>
-    </div>
 
-    {{-- Catálogo --}}
-    <main>
-        <section id="productos">
-            <h1>Catálogo de productos</h1>
+    {{-- CONTENIDO --}}
+    <main class="mx-auto max-w-7xl px-4 py-6">
+        <div>
 
-            <div wire:loading.class="opacity-50">
-                @forelse ($this->productos as $producto)
-                    <article wire:key="producto-{{ $producto->id_producto }}">
+            {{-- CATÁLOGO DE PRODUCTOS --}}
+            <section id="productos" class="min-w-0">
 
-                        {{-- Imagen --}}
-                        <div>
-                            @if ($producto->imagen_principal)
-                                <img
-                                    src="{{ \Illuminate\Support\Facades\Storage::url($producto->imagen_principal) }}"
-                                    alt="{{ $producto->nombre }}"
-                                    loading="lazy"
+                <div wire:loading.class="opacity-50"
+                     class="transition-opacity">
+
+                    {{-- CUADRÍCULA DE PRODUCTOS --}}
+                    <div class="grid grid-cols-4 gap-4">
+
+                        @forelse ($this->productos as $producto)
+
+                            <article
+                                wire:key="producto-{{ $producto->id_producto }}"
+                                class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+                            >
+
+                                {{-- IMAGEN DEL PRODUCTO --}}
+                                <a
+                                    href="{{ route('productos.detalle', [
+                                        'id_producto' => $producto->id_producto
+                                    ]) }}"
+                                    class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-slate-100 p-2"
                                 >
-                            @else
-                                <p>Sin imagen</p>
-                            @endif
-                        </div>
+                                    @if ($producto->imagen_principal)
+                                        <img
+                                            src="{{ \Illuminate\Support\Facades\Storage::url($producto->imagen_principal) }}"
+                                            alt="{{ $producto->nombre }}"
+                                            loading="lazy"
+                                            class="h-full w-full object-contain"
+                                        >
+                                    @else
+                                        <span class="text-sm text-slate-400">
+                                            Sin imagen disponible
+                                        </span>
+                                    @endif
+                                </a>
 
-                        {{-- Información --}}
-                        <h2>{{ $producto->nombre }}</h2>
+                                {{-- INFORMACIÓN DEL PRODUCTO --}}
+                                <div class="flex flex-1 flex-col gap-2 p-3">
 
-                        <p>
-                            ${{ number_format((float) $producto->precio, 2) }}
-                            MXN
-                        </p>
+                                    <h2 class="line-clamp-2 min-h-10 text-sm font-medium">
+                                        {{ $producto->nombre }}
+                                    </h2>
 
-                        <p>Disponible</p>
+                                    <p class="text-lg font-semibold">
+                                        ${{ number_format((float) $producto->precio, 2) }}
+                                        <span class="text-xs font-normal text-slate-500">
+                                            MXN
+                                        </span>
+                                    </p>
 
-                        <p>
-                            Categoría:
-                            {{ $producto->categoria?->nombre ?? 'General' }}
-                        </p>
+                                    <p class="text-xs text-slate-500">
+                                        {{ $producto->categoria?->nombre ?? 'General' }}
+                                    </p>
 
-                        <p>
-                            Vendedor:
-                            {{ $producto->vendedor?->nombre_comercial ?? 'Vendedor' }}
-                        </p>
+                                    <p class="truncate text-xs text-slate-500">
+                                        Vendedor:
+                                        {{ $producto->vendedor?->nombre_comercial ?? 'Vendedor' }}
+                                    </p>
 
-                        <p>
-                            Existencias:
-                            {{ (int) ($producto->inventario?->stock_fisico ?? 0)
-                                - (int) ($producto->inventario?->stock_reservado ?? 0) }}
-                        </p>
+                                    <p class="text-xs text-slate-500">
+                                        Existencias:
+                                        {{ max(
+                                            0,
+                                            (int) ($producto->inventario?->stock_fisico ?? 0)
+                                            - (int) ($producto->inventario?->stock_reservado ?? 0)
+                                        ) }}
+                                    </p>
 
-                        {{-- Acciones --}}
-                        <div>
-                            <a href="{{ route('productos.detalle', [
-                                'id_producto' => $producto->id_producto
-                            ]) }}">
-                                Consultar producto
-                            </a>
+                                    <a
+                                        href="{{ route('productos.detalle', [
+                                            'id_producto' => $producto->id_producto
+                                        ]) }}"
+                                        class="mt-auto block rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-medium hover:bg-slate-100"
+                                    >
+                                        Consultar producto
+                                    </a>
 
-                            <button type="button" disabled>
-                                Agregar al carrito
-                            </button>
-                        </div>
-                    </article>
-                @empty
-                    <p>No se encontraron productos.</p>
-                @endforelse
-            </div>
+                                </div>
+                            </article>
 
-            {{-- Paginación --}}
-            {{ $this->productos->links() }}
-        </section>
+                        @empty
+
+                            <div class="col-span-4 rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
+
+                                <p class="text-lg font-semibold">
+                                    No se encontraron productos
+                                </p>
+
+                                <p class="mt-2 text-sm text-slate-500">
+                                    Intenta cambiar la búsqueda o seleccionar otra categoría.
+                                </p>
+
+                                @if ($categoriaSeleccionada !== null || trim($busqueda) !== '')
+                                    <button
+                                        type="button"
+                                        wire:click="seleccionarCategoria(null)"
+                                        class="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+                                    >
+                                        Mostrar todos los productos
+                                    </button>
+                                @endif
+
+                            </div>
+
+                        @endforelse
+
+                    </div>
+                </div>
+
+
+                {{-- PAGINACIÓN --}}
+                <div class="mt-6">
+                    {{ $this->productos->links() }}
+                </div>
+
+            </section>
+
+        </div>
     </main>
 
-    {{-- Pie de página --}}
-    <footer>
-        <p>KUBI</p>
-        <p>© {{ date('Y') }} KUBI. Todos los derechos reservados.</p>
+    {{-- PIE DE PÁGINA --}}
+    <footer class="mt-12 border-t border-slate-200 bg-white">
+        <div class="mx-auto max-w-7xl px-4 py-6 text-center">
+            <p class="font-bold">//KUBI\\</p>
+            <p class="mt-1 text-xs text-slate-500">
+                © {{ date('Y') }} KUBI. Todos los derechos reservados.
+            </p>
+        </div>
     </footer>
+
 </div>

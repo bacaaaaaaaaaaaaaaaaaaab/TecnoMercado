@@ -103,3 +103,7 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
+/* Evita mostrar elementos antes de que Alpine.js se inicialice */
+[x-cloak] {
+    display: none !important;
+}

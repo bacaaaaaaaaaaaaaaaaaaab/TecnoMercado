@@ -323,16 +323,57 @@
                     </fieldset>
 
                     <div>
-                        <label for="edicion-video">Ruta del video</label>
+                        <label for="edicion-video">
+                            Video del producto
+                        </label>
+
+                        @if (!empty($edicion['video']))
+                            <div>
+                                <p>Video actual:</p>
+
+                                <video
+                                    controls
+                                    preload="metadata"
+                                    playsinline
+                                    style="max-width: 100%; max-height: 300px;"
+                                >
+                                    <source
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($edicion['video']) }}"
+                                    >
+                                    Tu navegador no puede reproducir este video.
+                                </video>
+                            </div>
+                        @endif
+
+                        <label for="edicion-video">
+                            Seleccionar un video nuevo (opcional)
+                        </label>
+
                         <input
                             id="edicion-video"
-                            type="text"
-                            wire:model="edicion.video"
-                            maxlength="255"
+                            type="file"
+                            wire:model="videoEdicion"
+                            accept="video/mp4,video/webm,video/ogg"
                         >
-                        @error('edicion.video')
-                            <p role="alert">{{ $message }}</p>
+
+                        <div wire:loading wire:target="videoEdicion">
+                            Cargando video, espera un momento...
+                        </div>
+
+                        @if ($videoEdicion)
+                            <p>
+                                Archivo seleccionado:
+                                {{ $videoEdicion->getClientOriginalName() }}
+                            </p>
+                        @endif
+
+                        @error('videoEdicion')
+                        <p role="alert">{{ $message }}</p>
                         @enderror
+
+                        <p>
+                            Si no seleccionas otro video, se conservará el actual.
+                        </p>
                     </div>
 
                     <button

@@ -102,4 +102,9 @@ class Inicio extends Component
                 'title' => 'Inicio',
             ]);
     }
+
+    public function updatedCategoriaSeleccionada(): void
+    {
+        $this->resetPage();
+    }
 }
