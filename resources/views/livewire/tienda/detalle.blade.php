@@ -14,20 +14,6 @@
             ->map(fn ($imagen) => \Illuminate\Support\Facades\Storage::disk('public')->url($imagen))
             ->values();
 
-        $multimedia = $imagenes
-            ->map(fn ($imagen) => [
-                'tipo' => 'imagen',
-                'url' => $imagen,
-            ])
-            ->values();
-
-        if (filled($producto->video)) {
-            $multimedia->push([
-                'tipo' => 'video',
-                'url' => \Illuminate\Support\Facades\Storage::disk('public')->url($producto->video),
-            ]);
-        }
-
         $stockDisponible = max(
             0,
             (int) ($producto->inventario?->stock_fisico ?? 0)
@@ -35,22 +21,123 @@
         );
     @endphp
 
-    {{-- ENCABEZADO --}}
-    <header class="border-b border-slate-200 bg-white shadow-sm">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
+    {{-- ENCABEZADO PRINCIPAL --}}
+    <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 sm:flex-row">
 
             <a href="{{ route('home') }}"
-               class="text-3xl font-extrabold tracking-tight text-slate-900">
-                KUBI
+               class="shrink-0 text-3xl font-bold tracking-tight">
+                //KUBI\\
+            </a>
+            <nav class="border-b border-slate-200 bg-white">
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-4 text-sm font-semibold sm:px-6 lg:px-8">
+
+                    <a href="{{ route('home') }}"
+                       class="text-slate-600 hover:text-black">
+                        Inicio
+                    </a>
+
+                    <a href="{{ url('/carrito') }}"
+                       class="text-slate-600 hover:text-black">
+                        Carrito
+                    </a>
+
+                    <a href="{{ url('/notificaciones') }}"
+                       class="text-slate-600 hover:text-black">
+                        Notificaciones
+                    </a>
+
+                    <a href="{{ route('cuenta.favoritos') }}"
+                       class="border-b-2 border-black pb-1 text-black">
+                        Favoritos
+                    </a>
+
+                    <a href="{{ url('/mis-pedidos') }}"
+                       class="text-slate-600 hover:text-black">
+                        Mis pedidos
+                    </a>
+
+                </div>
+            </nav>
+
+            <form action="{{ route('home') }}" method="GET" class="w-full flex-1 sm:px-8">
+                <label for="busqueda" class="sr-only">
+                    Buscar productos
+                </label>
+
+                <input
+                    id="busqueda"
+                    name="busqueda"
+                    type="search"
+                    value="{{ request('busqueda') }}"
+                    placeholder="Buscar productos..."
+                    class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                >
+            </form>
+
+            <div class="shrink-0">
+                @auth
+                    <a href="{{ route('cuenta.perfil') }}"
+                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                        Mi cuenta
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                        Iniciar sesión
+                    </a>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    {{-- SEGUNDA BARRA DE NAVEGACIÓN (CENTRADA) --}}
+    <nav class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-center gap-12 overflow-x-auto px-4 py-3 text-sm font-medium whitespace-nowrap">
+
+            {{-- SELECTOR DE CATEGORÍAS --}}
+            <div class="shrink-0">
+                <select
+                    id="categoria"
+                    onchange="if (this.value) window.location.href = '{{ route('home') }}?categoria=' + this.value"
+                    class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                >
+                    <option value="">Categorías</option>
+
+                    @foreach (\App\Models\Categoria::query()->where('activa', true)->orderBy('id_categoria')->get() as $categoria)
+                        <option
+                            value="{{ $categoria->id_categoria }}"
+                            @selected($producto->id_categoria === $categoria->id_categoria)
+                        >
+                            {{ $categoria->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- ENLACES DE NAVEGACIÓN --}}
+            <a href="{{ route('home') }}" class="shrink-0 text-slate-900">
+                Inicio
             </a>
 
-            <a href="{{ route('home') }}"
-               class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold transition hover:bg-slate-100">
-                ← Volver al catálogo
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Carrito
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Notificaciones
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Favoritos
+            </a>
+
+            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+                Mis pedidos
             </a>
 
         </div>
-    </header>
+    </nav>
 
     {{-- CONTENIDO PRINCIPAL --}}
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
@@ -81,16 +168,15 @@
         {{-- TARJETA PRINCIPAL --}}
         <section class="grid grid-cols-1 gap-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-12">
 
-            {{-- CARRUSEL MULTIMEDIA ESTILO MERCADO LIBRE --}}
+            {{-- GALERÍA DE IMÁGENES ESTILO MERCADO LIBRE --}}
             <div
                 class="min-w-0 lg:col-span-7"
                 x-data="{
                     indiceActual: 0,
-                    total: {{ $multimedia->count() }},
+                    total: {{ $imagenes->count() }},
 
-                    seleccionar(nuevoIndice) {
-                        this.pausarVideos();
-                        this.indiceActual = nuevoIndice;
+                    seleccionar(indice) {
+                        this.indiceActual = indice;
                     },
 
                     anterior() {
@@ -104,41 +190,30 @@
                             this.seleccionar((this.indiceActual + 1) % this.total);
                         }
                     },
-
-                    pausarVideos() {
-                        this.$root.querySelectorAll('video').forEach(v => v.pause());
-                    }
                 }"
             >
                 <div class="flex flex-col-reverse gap-4 sm:flex-row sm:items-start">
 
                     {{-- COLUMNA DE MINIATURAS (Izquierda en escritorio, abajo en móvil) --}}
-                    @if ($multimedia->count() > 1)
+                    @if ($imagenes->count() > 1)
                         <div class="flex shrink-0 gap-2 overflow-x-auto pb-1 sm:h-[460px] sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:pb-0 sm:pr-1">
-                            @foreach ($multimedia as $elemento)
+                            @foreach ($imagenes as $imagen)
                                 <button
                                     type="button"
-                                    wire:key="multimedia-producto-{{ $loop->index }}"
+                                    wire:key="imagen-producto-{{ $loop->index }}"
                                     @click="seleccionar({{ $loop->index }})"
                                     @mouseenter="seleccionar({{ $loop->index }})"
                                     :class="indiceActual === {{ $loop->index }}
                                         ? 'border-blue-600 ring-2 ring-blue-100'
                                         : 'border-slate-200 hover:border-slate-400'"
-                                    aria-label="Ver contenido {{ $loop->iteration }}"
+                                    aria-label="Ver imagen {{ $loop->iteration }}"
                                     class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-white transition"
                                 >
-                                    @if ($elemento['tipo'] === 'imagen')
-                                        <img
-                                            src="{{ $elemento['url'] }}"
-                                            alt="Miniatura {{ $loop->iteration }}"
-                                            class="h-full w-full object-contain p-1"
-                                        >
-                                    @else
-                                        <div class="flex flex-col items-center justify-center text-slate-700">
-                                            <span class="text-base leading-none">▶</span>
-                                            <span class="mt-0.5 text-[9px] font-bold tracking-tight">VIDEO</span>
-                                        </div>
-                                    @endif
+                                    <img
+                                        src="{{ $imagen }}"
+                                        alt="Miniatura {{ $loop->iteration }}"
+                                        class="h-full w-full object-contain p-1"
+                                    >
                                 </button>
                             @endforeach
                         </div>
@@ -148,53 +223,42 @@
                     <div class="min-w-0 flex-1">
                         <div class="relative h-[340px] w-full overflow-hidden rounded-xl border border-slate-200 bg-white sm:h-[460px]">
 
-                            @forelse ($multimedia as $elemento)
+                            @forelse ($imagenes as $imagen)
                                 <div
                                     x-show="indiceActual === {{ $loop->index }}"
                                     x-cloak
                                     class="absolute inset-0 flex h-full w-full items-center justify-center"
                                 >
-                                    @if ($elemento['tipo'] === 'imagen')
-                                        <img
-                                            src="{{ $elemento['url'] }}"
-                                            alt="{{ $producto->nombre }} - Imagen {{ $loop->iteration }}"
-                                            class="block h-full w-full object-contain p-4"
-                                            loading="{{ $loop->first ? 'eager' : 'lazy' }}"
-                                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                        >
+                                    <img
+                                        src="{{ $imagen }}"
+                                        alt="{{ $producto->nombre }} - Imagen {{ $loop->iteration }}"
+                                        class="block h-full w-full object-contain p-4"
+                                        loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    >
 
-                                        <div
-                                            class="hidden h-full w-full flex-col items-center justify-center gap-2 text-center text-slate-400"
-                                        >
-                                            <span class="text-4xl">▧</span>
-                                            <p class="text-sm font-medium">No se pudo cargar esta imagen.</p>
-                                        </div>
-                                    @else
-                                        <video
-                                            controls
-                                            preload="metadata"
-                                            class="h-full w-full rounded-lg bg-black object-contain"
-                                        >
-                                            <source src="{{ $elemento['url'] }}">
-                                            Tu navegador no puede reproducir este video.
-                                        </video>
-                                    @endif
+                                    <div
+                                        class="hidden h-full w-full flex-col items-center justify-center gap-2 text-center text-slate-400"
+                                    >
+                                        <span class="text-4xl">▧</span>
+                                        <p class="text-sm font-medium">No se pudo cargar esta imagen.</p>
+                                    </div>
                                 </div>
                             @empty
                                 <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-slate-400">
                                     <span class="text-5xl">▧</span>
                                     <p class="text-sm font-medium">
-                                        Este producto no tiene contenido multimedia.
+                                        Este producto todavía no tiene imágenes.
                                     </p>
                                 </div>
                             @endforelse
 
                             {{-- FLECHAS DE NAVEGACIÓN --}}
-                            @if ($multimedia->count() > 1)
+                            @if ($imagenes->count() > 1)
                                 <button
                                     type="button"
                                     @click="anterior()"
-                                    aria-label="Contenido anterior"
+                                    aria-label="Imagen anterior"
                                     class="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-xl font-bold text-slate-700 shadow-md transition hover:bg-white hover:text-slate-950"
                                 >
                                     ‹
@@ -203,7 +267,7 @@
                                 <button
                                     type="button"
                                     @click="siguiente()"
-                                    aria-label="Contenido siguiente"
+                                    aria-label="Imagen siguiente"
                                     class="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-xl font-bold text-slate-700 shadow-md transition hover:bg-white hover:text-slate-950"
                                 >
                                     ›
@@ -213,9 +277,9 @@
                         </div>
 
                         {{-- CONTADOR DISCRETO --}}
-                        @if ($multimedia->isNotEmpty())
+                        @if ($imagenes->isNotEmpty())
                             <p class="mt-2 text-right text-xs text-slate-400">
-                                <span x-text="indiceActual + 1"></span> / {{ $multimedia->count() }}
+                                <span x-text="indiceActual + 1"></span> / {{ $imagenes->count() }}
                             </p>
                         @endif
                     </div>
@@ -290,6 +354,78 @@
                         @endif
 
                     </div>
+
+
+
+                    @if (
+                        $producto->inventario &&
+                        ($producto->inventario->stock_fisico - $producto->inventario->stock_reservado) > 0
+                    )
+                        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                            <button
+                                type="button"
+                                wire:click="agregarAlCarrito"
+                                wire:loading.attr="disabled"
+                                wire:target="agregarAlCarrito"
+                                class="flex-1 rounded-xl bg-gray-900 px-6 py-3 font-semibold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+            <span wire:loading.remove wire:target="agregarAlCarrito">
+                Agregar al carrito
+            </span>
+
+                                <span wire:loading wire:target="agregarAlCarrito">
+                Agregando...
+            </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                wire:click="comprarAhora"
+                                wire:loading.attr="disabled"
+                                wire:target="comprarAhora"
+                                class="flex-1 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+            <span wire:loading.remove wire:target="comprarAhora">
+                Comprar ahora
+            </span>
+
+                                <span wire:loading wire:target="comprarAhora">
+                Procesando...
+            </span>
+                            </button>
+                        </div>
+                    @endif
+
+
+                    {{-- Botón de favoritos --}}
+                    <button
+                        type="button"
+                        wire:click="toggleFavorito"
+                        wire:loading.attr="disabled"
+                        wire:target="toggleFavorito"
+                        class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-3 font-semibold transition hover:bg-slate-100 disabled:opacity-50"
+                    >
+                        @if ($esFavorito)
+                            <span class="text-xl text-red-600">♥</span>
+                            <span>Eliminar de favoritos</span>
+                        @else
+                            <span class="text-xl">♡</span>
+                            <span>Agregar a favoritos</span>
+                        @endif
+                    </button>
+
+                    @if (session()->has('favorito_mensaje'))
+                        <p class="mt-2 text-center text-sm text-green-700">
+                            {{ session('favorito_mensaje') }}
+                        </p>
+                    @endif
+
+
+
+
+
+
+
 
                     {{-- DESCRIPCIÓN BREVE --}}
                     <div class="mt-7">

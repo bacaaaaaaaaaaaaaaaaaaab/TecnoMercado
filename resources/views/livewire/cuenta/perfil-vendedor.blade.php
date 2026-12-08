@@ -4,6 +4,37 @@
             KUBI
         </a>
 
+        <nav class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-4 text-sm font-semibold sm:px-6 lg:px-8">
+
+                <a href="{{ route('home') }}"
+                   class="text-slate-600 hover:text-black">
+                    Inicio
+                </a>
+
+                <a href="{{ url('/carrito') }}"
+                   class="text-slate-600 hover:text-black">
+                    Carrito
+                </a>
+
+                <a href="{{ url('/notificaciones') }}"
+                   class="text-slate-600 hover:text-black">
+                    Notificaciones
+                </a>
+
+                <a href="{{ route('cuenta.favoritos') }}"
+                   class="border-b-2 border-black pb-1 text-black">
+                    Favoritos
+                </a>
+
+                <a href="{{ url('/mis-pedidos') }}"
+                   class="text-slate-600 hover:text-black">
+                    Mis pedidos
+                </a>
+
+            </div>
+        </nav>
+
         <a href="{{ route('cuenta.perfil') }}"
            class="text-sm font-medium text-gray-600 hover:text-gray-900">
             Vista Comprador

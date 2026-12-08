@@ -4,6 +4,37 @@
         <a href="{{ route('cuenta.perfil') }}">Vista Comprador</a>
     </header>
 
+    <nav class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-4 text-sm font-semibold sm:px-6 lg:px-8">
+
+            <a href="{{ route('home') }}"
+               class="text-slate-600 hover:text-black">
+                Inicio
+            </a>
+
+            <a href="{{ url('/carrito') }}"
+               class="text-slate-600 hover:text-black">
+                Carrito
+            </a>
+
+            <a href="{{ url('/notificaciones') }}"
+               class="text-slate-600 hover:text-black">
+                Notificaciones
+            </a>
+
+            <a href="{{ route('cuenta.favoritos') }}"
+               class="border-b-2 border-black pb-1 text-black">
+                Favoritos
+            </a>
+
+            <a href="{{ url('/mis-pedidos') }}"
+               class="text-slate-600 hover:text-black">
+                Mis pedidos
+            </a>
+
+        </div>
+    </nav>
+
     <main>
         <section>
             <h1>Productos publicados</h1>
@@ -164,33 +195,10 @@
                             @enderror
                         </fieldset>
 
-                        <fieldset>
-                            <legend>Video del producto</legend>
-                            <p>Opcional. Formatos MP4, WEBM u OGG. Máximo 50 MB.</p>
-
-                            <input
-                                type="file"
-                                wire:model="videoProducto"
-                                accept=".mp4,.webm,.ogg"
-                            >
-
-                            <div wire:loading wire:target="videoProducto">
-                                Cargando video...
-                            </div>
-
-                            @if ($videoProducto)
-                                <p>Archivo seleccionado: {{ $videoProducto->getClientOriginalName() }}</p>
-                            @endif
-
-                            @error('videoProducto')
-                                <p role="alert">{{ $message }}</p>
-                            @enderror
-                        </fieldset>
-
                         <button
                             type="submit"
                             wire:loading.attr="disabled"
-                            wire:target="publicarProducto, imagenPrincipal, imagenesAdicionales, videoProducto"
+                            wire:target="publicarProducto, imagenPrincipal, imagenesAdicionales"
                         >
                             Publicar producto
                         </button>
@@ -321,60 +329,6 @@
                             </div>
                         @endforeach
                     </fieldset>
-
-                    <div>
-                        <label for="edicion-video">
-                            Video del producto
-                        </label>
-
-                        @if (!empty($edicion['video']))
-                            <div>
-                                <p>Video actual:</p>
-
-                                <video
-                                    controls
-                                    preload="metadata"
-                                    playsinline
-                                    style="max-width: 100%; max-height: 300px;"
-                                >
-                                    <source
-                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($edicion['video']) }}"
-                                    >
-                                    Tu navegador no puede reproducir este video.
-                                </video>
-                            </div>
-                        @endif
-
-                        <label for="edicion-video">
-                            Seleccionar un video nuevo (opcional)
-                        </label>
-
-                        <input
-                            id="edicion-video"
-                            type="file"
-                            wire:model="videoEdicion"
-                            accept="video/mp4,video/webm,video/ogg"
-                        >
-
-                        <div wire:loading wire:target="videoEdicion">
-                            Cargando video, espera un momento...
-                        </div>
-
-                        @if ($videoEdicion)
-                            <p>
-                                Archivo seleccionado:
-                                {{ $videoEdicion->getClientOriginalName() }}
-                            </p>
-                        @endif
-
-                        @error('videoEdicion')
-                        <p role="alert">{{ $message }}</p>
-                        @enderror
-
-                        <p>
-                            Si no seleccionas otro video, se conservará el actual.
-                        </p>
-                    </div>
 
                     <button
                         type="submit"

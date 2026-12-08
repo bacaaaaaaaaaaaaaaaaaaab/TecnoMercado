@@ -38,10 +38,6 @@ class ProductosVendedor extends Component
 
     public array $imagenesAdicionales = [];
 
-    public $videoProducto = null;
-
-    public $videoEdicion = null;
-
     public function abrirFormularioPublicacion(): void
     {
         $this->cancelarEdicion();
@@ -58,7 +54,6 @@ class ProductosVendedor extends Component
             'nuevoProducto',
             'imagenPrincipal',
             'imagenesAdicionales',
-            'videoProducto',
         ]);
 
         $this->nuevoProducto = [
@@ -118,12 +113,6 @@ class ProductosVendedor extends Component
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
-            'videoProducto' => [
-                'nullable',
-                'file',
-                'mimes:mp4,webm,ogg',
-                'max:51200',
-            ],
         ], [
             'nuevoProducto.id_categoria.required' => 'Selecciona una categoría.',
             'nuevoProducto.id_categoria.exists' => 'La categoría seleccionada no existe.',
@@ -144,8 +133,6 @@ class ProductosVendedor extends Component
             'imagenesAdicionales.*.image' => 'Todos los archivos adicionales deben ser imágenes.',
             'imagenesAdicionales.*.mimes' => 'Las imágenes adicionales deben ser JPG, JPEG, PNG o WEBP.',
             'imagenesAdicionales.*.max' => 'Cada imagen adicional no puede superar los 5 MB.',
-            'videoProducto.mimes' => 'El video debe estar en formato MP4, WEBM u OGG.',
-            'videoProducto.max' => 'El video no puede superar los 50 MB.',
         ]);
 
         $archivosGuardados = [];
@@ -181,16 +168,6 @@ class ProductosVendedor extends Component
                 $datos['imagen_'.($indice + 2)] = $ruta;
             }
 
-            if ($this->videoProducto) {
-                $rutaVideo = $this->videoProducto->store(
-                    'productos/videos',
-                    'public'
-                );
-
-                $archivosGuardados[] = $rutaVideo;
-                $datos['video'] = $rutaVideo;
-            }
-
             app(ProductoService::class)->crear($usuario, $datos);
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($archivosGuardados);
@@ -223,7 +200,6 @@ class ProductosVendedor extends Component
         }
 
         $this->cancelarPublicacion();
-        $this->reset('videoEdicion');
         $this->resetValidation();
 
         $this->idProductoEditando = $producto->id_producto;
@@ -240,7 +216,6 @@ class ProductosVendedor extends Component
             'imagen_5' => $producto->imagen_5,
             'imagen_6' => $producto->imagen_6,
             'imagen_7' => $producto->imagen_7,
-            'video' => $producto->video,
         ];
 
         $this->mostrarFormularioEdicion = true;
@@ -252,7 +227,6 @@ class ProductosVendedor extends Component
         $this->idProductoEditando = null;
         $this->edicion = [];
 
-        $this->reset('videoEdicion');
         $this->resetValidation();
     }
 
@@ -281,13 +255,6 @@ class ProductosVendedor extends Component
             'edicion.imagen_5' => ['nullable', 'string', 'max:255'],
             'edicion.imagen_6' => ['nullable', 'string', 'max:255'],
             'edicion.imagen_7' => ['nullable', 'string', 'max:255'],
-            'edicion.video' => ['nullable', 'string', 'max:255'],
-            'videoEdicion' => [
-                'nullable',
-                'file',
-                'mimes:mp4,webm,ogg',
-                'max:51200',
-            ],
         ], [
             'edicion.id_categoria.required' => 'Selecciona una categoría.',
             'edicion.id_categoria.exists' => 'La categoría seleccionada no existe.',
@@ -297,8 +264,6 @@ class ProductosVendedor extends Component
             'edicion.precio.required' => 'Indica el precio del producto.',
             'edicion.precio.numeric' => 'El precio debe ser un número.',
             'edicion.precio.min' => 'El precio debe ser mayor que cero.',
-            'videoEdicion.mimes' => 'El video debe estar en formato MP4, WEBM u OGG.',
-            'videoEdicion.max' => 'El video no puede superar los 50 MB.',
         ]);
 
         $servicio = app(ProductoService::class);
@@ -308,19 +273,7 @@ class ProductosVendedor extends Component
             $this->idProductoEditando
         );
 
-        $rutaVideoAnterior = $productoAnterior->video;
-        $rutaVideoNuevo = null;
-
         $datos = $this->edicion;
-
-        if ($this->videoEdicion) {
-            $rutaVideoNuevo = $this->videoEdicion->store(
-                'productos/videos',
-                'public'
-            );
-
-            $datos['video'] = $rutaVideoNuevo;
-        }
 
         try {
             $servicio->actualizar(
@@ -329,21 +282,7 @@ class ProductosVendedor extends Component
                 $datos
             );
         } catch (Throwable $exception) {
-            if ($rutaVideoNuevo) {
-                Storage::disk('public')->delete($rutaVideoNuevo);
-            }
-
             throw $exception;
-        }
-
-        // El video anterior solamente se elimina después de actualizar correctamente.
-        if (
-            $rutaVideoNuevo &&
-            $rutaVideoAnterior &&
-            $rutaVideoAnterior !== $rutaVideoNuevo &&
-            Storage::disk('public')->exists($rutaVideoAnterior)
-        ) {
-            Storage::disk('public')->delete($rutaVideoAnterior);
         }
 
         $this->cancelarEdicion();

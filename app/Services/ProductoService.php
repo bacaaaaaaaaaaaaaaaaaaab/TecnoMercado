@@ -75,7 +75,6 @@ class ProductoService
                 'imagen_5' => $datosValidados['imagen_5'] ?? null,
                 'imagen_6' => $datosValidados['imagen_6'] ?? null,
                 'imagen_7' => $datosValidados['imagen_7'] ?? null,
-                'video' => $datosValidados['video'] ?? null,
             ]);
 
             $producto->inventario()->create([
@@ -128,7 +127,6 @@ class ProductoService
                 'imagen_5' => $datosValidados['imagen_5'] ?? null,
                 'imagen_6' => $datosValidados['imagen_6'] ?? null,
                 'imagen_7' => $datosValidados['imagen_7'] ?? null,
-                'video' => $datosValidados['video'] ?? null,
             ]);
 
             return $producto->fresh([
@@ -253,11 +251,6 @@ class ProductoService
             'imagen_5' => ['nullable', 'string', 'max:255'],
             'imagen_6' => ['nullable', 'string', 'max:255'],
             'imagen_7' => ['nullable', 'string', 'max:255'],
-            'video' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
         ];
 
         if ($requiereStock) {

@@ -65,19 +65,20 @@
                 Inicio
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('carrito.index') }}"
+               class="...">
                 Carrito
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('cuenta.notificaciones') }}" aria-disabled="true" class="shrink-0 text-slate-500">
                 Notificaciones
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('cuenta.favoritos') }}" aria-disabled="true" class="shrink-0 text-slate-500">
                 Favoritos
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{route('cuenta.pedidos')}}" aria-disabled="true" class="shrink-0 text-slate-500">
                 Mis pedidos
             </a>
 

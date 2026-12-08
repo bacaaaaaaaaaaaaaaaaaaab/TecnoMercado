@@ -73,7 +73,8 @@ class FavoritoService
             ->where('productos.activo', true)
             ->with([
                 'categoria',
-                'vendedor',
+                'vendedor.usuario',
+                'inventario',
             ])
             ->orderByPivot('created_at', 'desc')
             ->get();
