@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\Categoria;
 use App\Models\Usuario;
 use App\Services\UsuarioService;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Livewire\Component;
 
@@ -92,8 +92,14 @@ class ConvertirseVendedor extends Component
 
     public function render()
     {
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
         return view('livewire.cuenta.convertirse-vendedor', [
             'usuario' => auth()->user(),
+            'categorias' => $categorias,
         ])->layout('layouts.tienda', [
             'title' => 'Convertirme en vendedor',
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\Categoria;
 use App\Models\DetallePedido;
 use App\Models\Usuario;
 use Livewire\Component;
@@ -38,6 +39,12 @@ class PerfilVendedor extends Component
             ->where('estado', 'entregado')
             ->count();
 
+        // Categorías activas para el encabezado.
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
         // Productos vendidos: cantidades aceptadas de pedidos entregados.
         $productosVendidos = DetallePedido::query()
             ->whereHas('pedidoVendedor', function ($consulta) use ($vendedor) {
@@ -66,11 +73,11 @@ class PerfilVendedor extends Component
         ];
 
         return view('livewire.cuenta.perfil-vendedor', [
-            'usuario' => $usuario,
             'vendedor' => $vendedor,
+            'categorias' => $categorias,
             'estadisticas' => $estadisticas,
         ])->layout('layouts.tienda', [
-            'title' => 'Panel del vendedor',
+            'title' => 'Mi perfil de vendedor',
         ]);
     }
 }

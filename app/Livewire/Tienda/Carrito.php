@@ -3,6 +3,7 @@
 namespace App\Livewire\Tienda;
 
 use App\Models\Carrito as ModeloCarrito;
+use App\Models\Categoria;
 use App\Models\ItemCarrito;
 use App\Services\CarritoService;
 use App\Services\PedidoService;
@@ -106,7 +107,7 @@ class Carrito extends Component
      */
     public function confirmarVaciado(): void
     {
-        $cantidad = $this->obtenerServicio()->vaciar(auth()->user());
+        $this->obtenerServicio()->vaciar(auth()->user());
 
         $this->mensaje = '';
         $this->modal = 'carrito-vaciado';
@@ -181,9 +182,15 @@ class Carrito extends Component
 
     public function render()
     {
-        return view('livewire.tienda.carrito')
-            ->layout('layouts.tienda', [
-                'title' => 'Carrito de compras',
-            ]);
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
+        return view('livewire.tienda.carrito', [
+            'categorias' => $categorias,
+        ])->layout('layouts.tienda', [
+            'title' => 'Carrito de compras',
+        ]);
     }
 }

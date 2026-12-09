@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\Categoria;
 use App\Services\CarritoService;
 use App\Services\FavoritoService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -74,9 +75,15 @@ class Favoritos extends Component
 
     public function render()
     {
-        return view('livewire.cuenta.favoritos')
-            ->layout('layouts.tienda', [
-                'title' => 'Mis favoritos',
-            ]);
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
+        return view('livewire.cuenta.favoritos', [
+            'categorias' => $categorias,
+        ])->layout('layouts.tienda', [
+            'title' => 'Mis favoritos',
+        ]);
     }
 }

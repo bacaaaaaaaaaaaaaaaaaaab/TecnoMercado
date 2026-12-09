@@ -350,5 +350,10 @@ class ProductosVendedor extends Component
         ])->layout('layouts.tienda', [
             'title' => 'Productos publicados',
         ]);
+
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
     }
 }

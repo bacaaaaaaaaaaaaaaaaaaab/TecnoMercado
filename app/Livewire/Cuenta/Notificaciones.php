@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\Categoria;
 use App\Models\Usuario;
 use App\Services\NotificacionService;
 use Livewire\Component;
@@ -35,7 +36,15 @@ class Notificaciones extends Component
         /** @var Usuario $usuario */
         $usuario = auth()->user();
 
+        // Categorías activas para el selector de navegación.
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
         return view('livewire.cuenta.notificaciones', [
+            'categorias' => $categorias,
+
             'notificaciones' => $notificacionService
                 ->obtenerNotificaciones($usuario, 20),
 

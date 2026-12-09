@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Cuenta;
 
+use App\Models\Categoria;
 use App\Models\Pedido;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -31,6 +32,12 @@ class MisPedidos extends Component
 
     public function render()
     {
+        // Consultar categorías activas para la navegación.
+        $categorias = Categoria::query()
+            ->where('activa', true)
+            ->orderBy('id_categoria')
+            ->get();
+
         // Solo consulta tres pedidos por página.
         $pedidos = Pedido::query()
             ->where('id_comprador', auth()->user()->id_usuario)
@@ -57,6 +64,7 @@ class MisPedidos extends Component
         }
 
         return view('livewire.cuenta.mis-pedidos', [
+            'categorias' => $categorias,
             'pedidos' => $pedidos,
             'pedidoActivo' => $pedidoSeleccionado,
         ])->layout('layouts.tienda', [

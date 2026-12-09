@@ -1,77 +1,100 @@
 <div class="min-h-screen bg-slate-50 text-black">
 
-    {{-- Encabezado principal --}}
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+    <div>
+        {{-- ENCABEZADO PRINCIPAL --}}
+        <header class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 sm:flex-row">
 
-            <a href="{{ route('home') }}"
-               class="text-3xl font-black tracking-tight">
-                KUBI
-            </a>
+                <a href="{{ route('home') }}"
+                   class="shrink-0 text-3xl font-bold tracking-tight">
+                    //KUBI\\
+                </a>
 
-            <form action="{{ route('home') }}" method="GET"
-                  class="flex w-full max-w-2xl">
-                <input
-                    type="search"
-                    name="busqueda"
-                    placeholder="Buscar productos..."
-                    class="w-full rounded-l-lg border border-slate-300 px-4 py-3 outline-none focus:border-black"
-                >
+                <form action="{{ route('home') }}" method="GET"
+                      class="w-full flex-1 sm:px-8">
+                    <label for="busqueda-kubi" class="sr-only">
+                        Buscar productos
+                    </label>
 
-                <button type="submit"
-                        class="rounded-r-lg border border-black bg-black px-6 font-semibold text-white hover:bg-slate-800">
-                    Buscar
-                </button>
-            </form>
+                    <input
+                        id="busqueda-kubi"
+                        name="busqueda"
+                        type="search"
+                        value="{{ request('busqueda') }}"
+                        placeholder="Buscar productos..."
+                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                    >
+                </form>
 
-            <div class="flex items-center gap-3">
-                @auth
-                    <a href="{{ url('/mi-perfil') }}"
-                       class="rounded-lg border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100">
-                        Mi cuenta
-                    </a>
-                @else
-                    <a href="{{ route('login') }}"
-                       class="rounded-lg border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100">
-                        Iniciar sesión
-                    </a>
-                @endauth
+                <div class="shrink-0">
+                    @auth
+                        <a href="{{ route('cuenta.perfil') }}"
+                           class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                            Mi cuenta
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                            Iniciar sesión
+                        </a>
+                    @endauth
+                </div>
             </div>
+        </header>
 
-        </div>
-    </header>
+        {{-- SEGUNDA BARRA DE NAVEGACIÓN --}}
+        <nav class="border-b border-slate-200 bg-white">
+            <div class="mx-auto flex max-w-7xl items-center justify-center gap-12 overflow-x-auto px-4 py-3 text-sm font-medium whitespace-nowrap">
 
-    {{-- Menú de navegación --}}
-    <nav class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-4 text-sm font-semibold sm:px-6 lg:px-8">
+                {{-- SELECTOR DE CATEGORÍAS --}}
+                <form action="{{ route('home') }}" method="GET" class="shrink-0">
+                    <select
+                        name="categoriaSeleccionada"
+                        onchange="this.form.submit()"
+                        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                    >
+                        <option value="">Categorías</option>
 
-            <a href="{{ route('home') }}"
-               class="text-slate-600 hover:text-black">
-                Inicio
-            </a>
+                        @foreach ($categorias as $categoria)
+                            <option
+                                value="{{ $categoria->id_categoria }}"
+                                @selected(request('categoriaSeleccionada') == $categoria->id_categoria)
+                            >
+                                {{ $categoria->nombre }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
 
-            <a href="{{ url('/carrito') }}"
-               class="text-slate-600 hover:text-black">
-                Carrito
-            </a>
+                {{-- ENLACES DE NAVEGACIÓN --}}
+                <a href="{{ route('home') }}" class="shrink-0 text-slate-900">
+                    Inicio
+                </a>
 
-            <a href="{{ url('/notificaciones') }}"
-               class="text-slate-600 hover:text-black">
-                Notificaciones
-            </a>
+                <a href="{{ route('carrito.index') }}"
+                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                    Carrito
+                </a>
 
-            <a href="{{ route('cuenta.favoritos') }}"
-               class="border-b-2 border-black pb-1 text-black">
-                Favoritos
-            </a>
+                <a href="{{ route('cuenta.notificaciones') }}"
+                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                    Notificaciones
+                </a>
 
-            <a href="{{ url('/mis-pedidos') }}"
-               class="text-slate-600 hover:text-black">
-                Mis pedidos
-            </a>
+                <a href="{{ route('cuenta.favoritos') }}"
+                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                    Favoritos
+                </a>
 
-        </div>
-    </nav>
+                <a href="{{ route('cuenta.pedidos') }}"
+                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                    Mis pedidos
+                </a>
+
+            </div>
+        </nav>
+    </div>
+
 
     {{-- CONTENIDO --}}
     <main class="mx-auto max-w-7xl px-4 py-6">
