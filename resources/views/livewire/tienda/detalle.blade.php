@@ -29,36 +29,6 @@
                class="shrink-0 text-3xl font-bold tracking-tight">
                 //KUBI\\
             </a>
-            <nav class="border-b border-slate-200 bg-white">
-                <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 py-4 text-sm font-semibold sm:px-6 lg:px-8">
-
-                    <a href="{{ route('home') }}"
-                       class="text-slate-600 hover:text-black">
-                        Inicio
-                    </a>
-
-                    <a href="{{ url('/carrito') }}"
-                       class="text-slate-600 hover:text-black">
-                        Carrito
-                    </a>
-
-                    <a href="{{ url('/notificaciones') }}"
-                       class="text-slate-600 hover:text-black">
-                        Notificaciones
-                    </a>
-
-                    <a href="{{ route('cuenta.favoritos') }}"
-                       class="border-b-2 border-black pb-1 text-black">
-                        Favoritos
-                    </a>
-
-                    <a href="{{ url('/mis-pedidos') }}"
-                       class="text-slate-600 hover:text-black">
-                        Mis pedidos
-                    </a>
-
-                </div>
-            </nav>
 
             <form action="{{ route('home') }}" method="GET" class="w-full flex-1 sm:px-8">
                 <label for="busqueda" class="sr-only">
@@ -78,12 +48,12 @@
             <div class="shrink-0">
                 @auth
                     <a href="{{ route('cuenta.perfil') }}"
-                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                       class="inline-flex items-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
                         Mi cuenta
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                       class="inline-flex items-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
                         Iniciar sesión
                     </a>
                 @endauth
@@ -116,23 +86,23 @@
             </div>
 
             {{-- ENLACES DE NAVEGACIÓN --}}
-            <a href="{{ route('home') }}" class="shrink-0 text-slate-900">
+            <a href="{{ route('home') }}" class="shrink-0 text-slate-900 transition hover:text-slate-500">
                 Inicio
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('carrito.index') }}" class="shrink-0 text-slate-900 transition hover:text-slate-500">
                 Carrito
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('cuenta.notificaciones') }}" class="shrink-0 text-slate-500 transition hover:text-slate-900">
                 Notificaciones
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('cuenta.favoritos') }}" class="shrink-0 text-slate-500 transition hover:text-slate-900">
                 Favoritos
             </a>
 
-            <a href="#" aria-disabled="true" class="shrink-0 text-slate-500">
+            <a href="{{ route('cuenta.pedidos') }}" class="shrink-0 text-slate-500 transition hover:text-slate-900">
                 Mis pedidos
             </a>
 
