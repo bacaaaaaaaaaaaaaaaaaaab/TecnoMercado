@@ -1,8 +1,8 @@
-<div class="min-h-screen bg-slate-50 text-black">
+<div class="min-h-screen bg-kubi-background text-kubi-text">
 
     <div>
         {{-- ENCABEZADO PRINCIPAL --}}
-        <header class="border-b border-slate-200 bg-white">
+        <header class="border-b border-kubi-border bg-kubi-surface">
             <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-4 sm:flex-row">
 
                 <a href="{{ route('home') }}"
@@ -22,38 +22,38 @@
                         type="search"
                         value="{{ request('busqueda') }}"
                         placeholder="Buscar productos..."
-                        class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                        class="w-full rounded-lg border border-kubi-border-strong bg-kubi-surface px-4 py-3 text-sm outline-none transition focus:border-kubi-blue focus:ring-2 focus:ring-kubi-sky"
                     >
                 </form>
 
                 <div class="shrink-0">
                     @auth
                         <a href="{{ route('cuenta.perfil') }}"
-                           class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
+                           class="rounded-lg border border-kubi-border-strong px-5 py-3 text-sm font-medium hover:bg-kubi-surface-soft">
                             Mi cuenta
                         </a>
                     @else
                         <a href="{{ route('login') }}"
-                           class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-medium hover:bg-slate-100">
-                            Iniciar sesión
+                           class="rounded-lg border border-kubi-border-strong px-5 py-3 text-sm font-medium hover:bg-kubi-surface-soft">
+                            Iniciar sesiÃƒÂ³n
                         </a>
                     @endauth
                 </div>
             </div>
         </header>
 
-        {{-- SEGUNDA BARRA DE NAVEGACIÓN --}}
-        <nav class="border-b border-slate-200 bg-white">
+        {{-- SEGUNDA BARRA DE NAVEGACIÃƒâ€œN --}}
+        <nav class="border-b border-kubi-border bg-kubi-surface">
             <div class="mx-auto flex max-w-7xl items-center justify-center gap-12 overflow-x-auto px-4 py-3 text-sm font-medium whitespace-nowrap">
 
-                {{-- SELECTOR DE CATEGORÍAS --}}
+                {{-- SELECTOR DE CATEGORÃƒÂAS --}}
                 <form action="{{ route('home') }}" method="GET" class="shrink-0">
                     <select
                         name="categoriaSeleccionada"
                         onchange="this.form.submit()"
-                        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                        class="rounded-lg border border-kubi-border-strong bg-kubi-surface px-3 py-2 text-sm font-medium outline-none transition focus:border-kubi-blue focus:ring-2 focus:ring-kubi-sky"
                     >
-                        <option value="">Categorías</option>
+                        <option value="">Categorias</option>
 
                         @foreach ($categorias as $categoria)
                             <option
@@ -66,28 +66,28 @@
                     </select>
                 </form>
 
-                {{-- ENLACES DE NAVEGACIÓN --}}
-                <a href="{{ route('home') }}" class="shrink-0 text-slate-900">
+                {{-- ENLACES DE NAVEGACIÃƒâ€œN --}}
+                <a href="{{ route('home') }}" class="shrink-0 text-kubi-navy">
                     Inicio
                 </a>
 
                 <a href="{{ route('carrito.index') }}"
-                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                   class="shrink-0 text-kubi-navy hover:text-kubi-muted">
                     Carrito
                 </a>
 
                 <a href="{{ route('cuenta.notificaciones') }}"
-                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                   class="shrink-0 text-kubi-navy hover:text-kubi-muted">
                     Notificaciones
                 </a>
 
                 <a href="{{ route('cuenta.favoritos') }}"
-                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                   class="shrink-0 text-kubi-navy hover:text-kubi-muted">
                     Favoritos
                 </a>
 
                 <a href="{{ route('cuenta.pedidos') }}"
-                   class="shrink-0 text-slate-900 hover:text-slate-500">
+                   class="shrink-0 text-kubi-navy hover:text-kubi-muted">
                     Mis pedidos
                 </a>
 
@@ -99,26 +99,26 @@
     {{-- CONTENIDO --}}
     <main class="mx-auto max-w-7xl px-4 py-6">
 
-        {{-- TÍTULO --}}
-        <section class="mb-6">
+        {{-- TÃƒÂTULO --}}
+        <header class="mb-6">
             <h1 class="text-2xl font-bold">
                 Mis favoritos
             </h1>
 
-            <p class="mt-1 text-sm text-slate-500">
-                Productos que has guardado para consultar después.
+            <p class="mt-1 text-sm text-kubi-muted">
+                Productos que has guardado para consultar despues.
             </p>
-        </section>
+        </header>
 
         {{-- MENSAJES --}}
         @if (session()->has('favoritos_mensaje'))
-            <div class="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+            <div class="mb-5 rounded-lg border border-kubi-success bg-kubi-success-soft px-4 py-3 text-sm font-medium text-kubi-success">
                 {{ session('favoritos_mensaje') }}
             </div>
         @endif
 
         @error('carrito')
-        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div class="mb-5 rounded-lg border border-kubi-danger bg-kubi-danger-soft px-4 py-3 text-sm text-kubi-danger">
             {{ $message }}
         </div>
         @enderror
@@ -131,7 +131,7 @@
 
                 @if ($this->favoritos->isNotEmpty())
 
-                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200">
+                    <div class="overflow-hidden rounded-2xl border border-kubi-border bg-kubi-surface divide-y divide-kubi-border">
 
                         @foreach ($this->favoritos as $producto)
 
@@ -149,7 +149,7 @@
                                             'id_producto' => $producto->id_producto
                                         ]) }}"
                                         style="width: 80px; height: 80px; min-width: 80px; max-width: 80px; max-height: 80px;"
-                                        class="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-1.5"
+                                        class="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-kubi-border bg-kubi-surface-soft p-1.5"
                                     >
                                         @if ($producto->imagen_principal)
                                             <img
@@ -159,29 +159,29 @@
                                                 style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain;"
                                             >
                                         @else
-                                            <span class="text-center text-[11px] text-slate-400">
+                                            <span class="text-center text-[11px] text-kubi-text-light">
                                                 Sin imagen
                                             </span>
                                         @endif
                                     </a>
 
-                                    {{-- INFORMACIÓN DEL PRODUCTO --}}
+                                    {{-- INFORMACIÃƒâ€œN DEL PRODUCTO --}}
                                     <div class="min-w-0 flex-1">
                                         <a
                                             href="{{ route('productos.detalle', [
                                                 'id_producto' => $producto->id_producto
                                             ]) }}"
-                                            class="line-clamp-1 text-base font-bold text-black hover:underline"
+                                            class="line-clamp-1 text-base font-bold text-kubi-text hover:underline"
                                         >
                                             {{ $producto->nombre }}
                                         </a>
 
-                                        <p class="mt-0.5 text-xs text-slate-600">
+                                        <p class="mt-0.5 text-xs text-kubi-muted">
                                             {{ $producto->categoria?->nombre ?? 'General' }}
-                                            · Vendedor: {{ $producto->vendedor?->nombre_comercial ?? 'Vendedor' }}
+                                            Ã‚· Vendedor: {{ $producto->vendedor?->nombre_comercial ?? 'Vendedor' }}
                                         </p>
 
-                                        <p class="mt-0.5 text-xs text-slate-500">
+                                        <p class="mt-0.5 text-xs text-kubi-muted">
                                             Disponibles:
                                             {{ max(
                                                 0,
@@ -196,7 +196,7 @@
                                             wire:click="eliminarFavorito({{ $producto->id_producto }})"
                                             wire:loading.attr="disabled"
                                             wire:target="eliminarFavorito({{ $producto->id_producto }})"
-                                            class="mt-1.5 inline-block text-xs font-bold text-black hover:text-red-600 hover:underline disabled:opacity-50"
+                                            class="mt-1.5 inline-block text-xs font-bold text-kubi-text hover:text-kubi-danger hover:underline disabled:opacity-50"
                                         >
                                             Eliminar
                                         </button>
@@ -213,7 +213,7 @@
                                             href="{{ route('productos.detalle', [
                                                 'id_producto' => $producto->id_producto
                                             ]) }}"
-                                            class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-black hover:bg-slate-100"
+                                            class="rounded-lg border border-kubi-border-strong px-3 py-2 text-xs font-semibold text-kubi-text hover:bg-kubi-surface-soft"
                                         >
                                             Consultar
                                         </a>
@@ -224,7 +224,7 @@
                                             wire:click="agregarAlCarrito({{ $producto->id_producto }})"
                                             wire:loading.attr="disabled"
                                             wire:target="agregarAlCarrito({{ $producto->id_producto }})"
-                                            class="rounded-lg bg-black px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                                            class="rounded-lg bg-kubi-navy px-3.5 py-2 text-xs font-semibold text-kubi-surface hover:bg-kubi-blue disabled:opacity-50"
                                         >
                                             <span wire:loading.remove
                                                   wire:target="agregarAlCarrito({{ $producto->id_producto }})">
@@ -239,7 +239,7 @@
                                     </div>
 
                                     {{-- PRECIO --}}
-                                    <p class="min-w-28 text-right text-lg font-bold text-black">
+                                    <p class="min-w-28 text-right text-lg font-bold text-kubi-text">
                                         ${{ number_format((float) $producto->precio, 2) }}
                                     </p>
 
@@ -253,26 +253,26 @@
 
                 @else
 
-                    <div class="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
+                    <section class="rounded-xl border border-kubi-border bg-kubi-surface px-6 py-16 text-center">
 
                         <p class="text-3xl">♡</p>
 
                         <p class="mt-3 text-lg font-semibold">
-                            Todavía no tienes productos favoritos
+                            Todavia no tienes productos favoritos
                         </p>
 
-                        <p class="mt-2 text-sm text-slate-500">
-                            Explora el catálogo y guarda los productos que te interesen.
+                        <p class="mt-2 text-sm text-kubi-muted">
+                            Explora el catalogo y guarda los productos que te interesen.
                         </p>
 
                         <a
                             href="{{ route('home') }}"
-                            class="mt-5 inline-block rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium hover:bg-slate-100"
+                            class="mt-5 inline-block rounded-lg border border-kubi-border-strong px-5 py-2 text-sm font-medium hover:bg-kubi-surface-soft"
                         >
                             Explorar productos
                         </a>
 
-                    </div>
+                    </section>
 
                 @endif
 
@@ -282,11 +282,11 @@
     </main>
 
     {{-- PIE DE PÁGINA --}}
-    <footer class="mt-12 border-t border-slate-200 bg-white">
+    <footer class="mt-12 border-t border-kubi-border bg-kubi-surface">
         <div class="mx-auto max-w-7xl px-4 py-6 text-center">
             <p class="font-bold">//KUBI\\</p>
 
-            <p class="mt-1 text-xs text-slate-500">
+            <p class="mt-1 text-xs text-kubi-muted">
                 © {{ date('Y') }} KUBI. Todos los derechos reservados.
             </p>
         </div>

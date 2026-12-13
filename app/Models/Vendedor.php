@@ -17,6 +17,7 @@ class Vendedor extends Model
         'nombre_comercial',
         'descripcion',
         'telefono_contacto',
+        'punto_entrega',
         'estado',
         'suspendido_hasta',
         'inhabilitado_permanentemente',

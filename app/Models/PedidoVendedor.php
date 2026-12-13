@@ -16,9 +16,13 @@ class PedidoVendedor extends Model
         'id_pedido',
         'id_vendedor',
         'subtotal_referencia',
+        'punto_entrega',
         'estado',
         'fecha_respuesta',
         'fecha_limite_respuesta',
+        'codigo_entrega',
+        'fecha_entrega',
+        'id_usuario_confirma_entrega',
     ];
 
     protected function casts(): array
@@ -27,6 +31,8 @@ class PedidoVendedor extends Model
             'subtotal_referencia' => 'decimal:2',
             'fecha_respuesta' => 'datetime',
             'fecha_limite_respuesta' => 'datetime',
+            'codigo_entrega' => 'encrypted',
+            'fecha_entrega' => 'datetime',
         ];
     }
 
@@ -89,4 +95,14 @@ class PedidoVendedor extends Model
             'id_pedido_vendedor'
         );
     }
+
+    public function usuarioConfirmaEntrega()
+    {
+        return $this->belongsTo(
+            Usuario::class,
+            'id_usuario_confirma_entrega',
+            'id_usuario'
+        );
+    }
+
 }

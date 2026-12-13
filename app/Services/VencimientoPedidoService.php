@@ -107,6 +107,9 @@ class VencimientoPedidoService
 
                 $this->actualizarEstadoSolicitud($solicitud);
 
+                app(\App\Services\CodigoEntregaService::class)
+                    ->generarSiCorresponde($solicitud);
+
                 $this->registrarIncidencia($solicitud);
 
                 $this->notificarComprador($solicitud);

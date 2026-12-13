@@ -142,8 +142,11 @@ class PedidoService
             ]);
 
             foreach ($grupos as $idVendedor => $grupo) {
+                $vendedorActual = $vendedores->get($idVendedor);
+
                 $solicitud = $pedido->pedidosVendedor()->create([
                     'id_vendedor' => $idVendedor,
+                    'punto_entrega' => $vendedorActual->punto_entrega,
                     'subtotal_referencia' => $this->formatearCentavos(
                         $grupo['subtotal_centavos']
                     ),
@@ -167,10 +170,42 @@ class PedidoService
                     ->vendedor
                     ->usuario;
 
+                $productosCorreo = collect($grupo['items'])
+                    ->map(function ($item) {
+                        return '- '.$item['producto']->nombre
+                            .' | Cantidad: '.$item['cantidad'];
+                    })
+                    ->implode("\n");
+
+                $mensajeVendedor =
+                    "Recibiste una nueva solicitud de compra en KUBI.\n\n"
+                    ."Comprador: ".$comprador->name."\n"
+                    ."Correo del comprador: ".$comprador->correo."\n\n"
+                    ."Productos solicitados:\n".$productosCorreo."\n\n"
+                    ."Entra a tu panel de vendedor para responder la solicitud.";
+
                 $this->notificacionService->registrar(
                     $usuarioVendedor,
                     'nueva_solicitud_pedido',
-                    'Tienes una nueva solicitud de pedido pendiente de respuesta.',
+                    $mensajeVendedor,
+                    $solicitud->id_pedido_vendedor
+                );
+
+                $mensajeComprador =
+                    "Tu solicitud fue enviada a la tienda "
+                    .$vendedorActual->nombre_comercial.".\n\n"
+                    ."Contacto del vendedor:\n"
+                    ."Correo: ".$usuarioVendedor->correo."\n"
+                    ."Teléfono: ".($vendedorActual->telefono_contacto ?: 'No proporcionado')."\n\n"
+                    ."Punto de entrega:\n"
+                    .($solicitud->punto_entrega ?: 'El vendedor aún no ha registrado un punto de entrega.')
+                    ."\n\n"
+                    ."Productos solicitados:\n".$productosCorreo;
+
+                $this->notificacionService->registrar(
+                    $comprador,
+                    'contacto_nueva_solicitud',
+                    $mensajeComprador,
                     $solicitud->id_pedido_vendedor
                 );
             }

@@ -1,58 +1,72 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<x-layouts::auth :title="'Iniciar sesión'">
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
-
-
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
-
-            <!-- Correo electrónico -->
-            <flux:input
-                name="correo"
-                :label="__('Correo electrónico')"
-                :value="old('correo')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="maria.23070008@itsmotul.edu.mx"
-            />
-
-            <!-- Contraseña -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Contraseña')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Contraseña')"
-                    viewable
-                />
-
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('¿Olvidaste tu contraseña?') }}
-                    </flux:link>
-                @endif
-            </div>
-
-            <!-- Remember Me -->
-            <!--flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" /-->
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
+    <div class="mb-7 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-kubi-sky-soft text-kubi-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 20a8 8 0 0 1 16 0H4Z"/>
+            </svg>
         </div>
+
+        <h1 class="text-2xl font-bold tracking-tight text-kubi-navy">
+            Bienvenido de nuevo
+        </h1>
+
+        <p class="mt-2 text-sm text-kubi-muted">
+            Inicia sesión para continuar en TecnoMercado.
+        </p>
     </div>
+
+    <x-auth-session-status
+        class="mb-4 text-center"
+        :status="session('status')"
+    />
+
+    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
+        @csrf
+
+        <flux:input
+            name="correo"
+            label="Correo electrónico"
+            :value="old('correo')"
+            type="email"
+            required
+            autofocus
+            autocomplete="email"
+            placeholder="tucorreo@itsmotul.edu.mx"
+        />
+
+        <flux:input
+            name="password"
+            label="Contraseña"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Ingresa tu contraseña"
+            viewable
+        />
+
+        <flux:button
+            variant="primary"
+            type="submit"
+            class="mt-2 w-full !bg-kubi-blue !text-white hover:!bg-kubi-navy"
+            data-test="login-button"
+        >
+            Iniciar sesión
+        </flux:button>
+    </form>
+
+    <div class="mt-7 border-t border-kubi-border pt-6 text-center">
+        <p class="text-sm text-kubi-muted">
+            ¿Todavía no tienes una cuenta?
+
+            <flux:link
+                :href="route('register')"
+                wire:navigate
+                class="font-semibold !text-kubi-blue hover:!text-kubi-navy"
+            >
+                Crear cuenta
+            </flux:link>
+        </p>
+    </div>
+
 </x-layouts::auth>

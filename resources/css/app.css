@@ -9,101 +9,91 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    /* Tipografía general */
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Escala zinc original de Laravel */
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    /* Identidad visual KUBI - Guinda 1: Institucional Editorial */
+    --color-kubi-navy: #4A1220;
+    --color-kubi-blue: #6E1E32;
+    --color-kubi-sky: #E6C1CA;
+    --color-kubi-sky-highlight: #F2DCE1;
+    --color-kubi-sky-soft: #F9EFF1;
 
-    /* =====================================
-       PALETA CENTRALIZADA KUBI
-       ===================================== */
-
-    /* Colores principales de marca */
-    --color-kubi-navy: #10243e;
-    --color-kubi-blue: #2563eb;
-    --color-kubi-sky: #38bdf8;
-    --color-kubi-sky-highlight: #dbeafe;
-    --color-kubi-sky-soft: #eff6ff;
-
-    /* Fondos y superficies */
-    --color-kubi-background: #f8fafc;
-    --color-kubi-surface: #ffffff;
-    --color-kubi-surface-soft: #f1f5f9;
+    /* Fondos */
+    --color-kubi-background: #FAF8F8;
+    --color-kubi-surface: #FFFFFF;
+    --color-kubi-surface-soft: #F4EBED;
 
     /* Textos */
-    --color-kubi-text: #0f172a;
-    --color-kubi-muted: #64748b;
-    --color-kubi-text-light: #94a3b8;
+    --color-kubi-text: #261D1F;
+    --color-kubi-muted: #6B5C60;
+    --color-kubi-text-light: #9C8C90;
 
     /* Bordes */
-    --color-kubi-border: #e2e8f0;
-    --color-kubi-border-strong: #cbd5e1;
+    --color-kubi-border: #E6DADB;
+    --color-kubi-border-strong: #CFC0C2;
 
     /* Estados */
-    --color-kubi-success: #16a34a;
-    --color-kubi-success-soft: #dcfce7;
+    --color-kubi-success: #1E7E48;
+    --color-kubi-success-soft: #E6F4EC;
+    --color-kubi-warning: #B45309;
+    --color-kubi-warning-soft: #FEF3C7;
+    --color-kubi-danger: #B91C1C;
+    --color-kubi-danger-soft: #FEE2E2;
+    --color-kubi-info: #2563EB;
+    --color-kubi-info-soft: #EFF6FF;
 
-    --color-kubi-warning: #d97706;
-    --color-kubi-warning-soft: #fef3c7;
+    /* Escala zinc */
+    --color-zinc-50: #FAF8F8;
+    --color-zinc-100: #F4EBED;
+    --color-zinc-200: #E6DADB;
+    --color-zinc-300: #CFC0C2;
+    --color-zinc-400: #9C8C90;
+    --color-zinc-500: #736266;
+    --color-zinc-600: #54474A;
+    --color-zinc-700: #3D3335;
+    --color-zinc-800: #2B2325;
+    --color-zinc-900: #261D1F;
+    --color-zinc-950: #171012;
 
-    --color-kubi-danger: #dc2626;
-    --color-kubi-danger-soft: #fee2e2;
-
-    --color-kubi-info: #0284c7;
-    --color-kubi-info-soft: #e0f2fe;
-
-    /* Acento original de Flux */
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    /* Acento Flux */
+    --color-accent: var(--color-kubi-blue);
+    --color-accent-content: var(--color-kubi-navy);
+    --color-accent-foreground: #FFFFFF;
 }
 
-/* Configuración del tema oscuro de Flux */
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #D97A91;
+        --color-accent-content: #E6C1CA;
+        --color-accent-foreground: #171012;
     }
 }
 
-/* Estilos base originales */
 @layer base {
-    *,
-    ::after,
-    ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+    *, ::after, ::before, ::backdrop, ::file-selector-button {
+        border-color: var(--color-kubi-border);
+    }
+    body {
+        background-color: var(--color-kubi-background);
+        color: var(--color-kubi-text);
+    }
+    [data-flux-header], [data-flux-sidebar] {
+        background-color: var(--color-kubi-surface-soft) !important;
+        border-color: var(--color-kubi-border) !important;
+    }
+    input[data-flux-control], [data-flux-input] input {
+        background-color: var(--color-kubi-surface) !important;
+        color: var(--color-kubi-text) !important;
+    }
+    ::selection {
+        background-color: var(--color-kubi-sky);
+        color: var(--color-kubi-navy);
     }
 }
 
-/* Configuración original de campos Flux */
-[data-flux-field]:not(ui-radio, ui-checkbox) {
-    @apply grid gap-2;
-}
-
-[data-flux-label] {
-    @apply !mb-0 !leading-tight;
-}
-
-input:focus[data-flux-control],
-textarea:focus[data-flux-control],
-select:focus[data-flux-control] {
+[data-flux-field]:not(ui-radio, ui-checkbox) { @apply grid gap-2; }
+[data-flux-label] { @apply !mb-0 !leading-tight; }
+input:focus[data-flux-control], textarea:focus[data-flux-control], select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
-/* Evita mostrar elementos antes de que Alpine.js se inicialice */
-[x-cloak] {
-    display: none !important;
-}
+[x-cloak] { display: none !important; }

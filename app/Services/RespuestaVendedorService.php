@@ -318,6 +318,9 @@ class RespuestaVendedorService
                 $usuarioVendedor
             );
 
+            app(\App\Services\CodigoEntregaService::class)
+                ->generarSiCorresponde($solicitud);
+
             return $detalle->fresh([
                 'producto',
                 'pedidoVendedor',

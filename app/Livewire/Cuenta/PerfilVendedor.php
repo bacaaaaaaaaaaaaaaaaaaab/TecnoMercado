@@ -9,14 +9,49 @@ use Livewire\Component;
 
 class PerfilVendedor extends Component
 {
+    public string $puntoEntrega = '';
+
     public function mount(): void
     {
         /** @var Usuario $usuario */
         $usuario = auth()->user();
 
-        if (! $usuario->vendedor()->exists()) {
+        $vendedor = $usuario->vendedor()->first();
+
+        if (! $vendedor) {
             $this->redirectRoute('cuenta.perfil');
+            return;
         }
+
+        $this->puntoEntrega = $vendedor->punto_entrega ?? '';
+    }
+
+    public function guardarPuntoEntrega(): void
+    {
+        $datos = $this->validate([
+            'puntoEntrega' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
+        ], [
+            'puntoEntrega.max' => 'El punto de entrega no debe superar los 2000 caracteres.',
+        ]);
+
+        $vendedor = auth()->user()->vendedor()->firstOrFail();
+
+        $vendedor->update([
+            'punto_entrega' => filled($datos['puntoEntrega'])
+                ? trim($datos['puntoEntrega'])
+                : null,
+        ]);
+
+        $this->puntoEntrega = $vendedor->punto_entrega ?? '';
+
+        session()->flash(
+            'punto_entrega_guardado',
+            'Tu punto de entrega se actualizó correctamente.'
+        );
     }
 
     public function render()

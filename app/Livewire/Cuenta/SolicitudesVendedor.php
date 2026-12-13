@@ -5,12 +5,13 @@ namespace App\Livewire\Cuenta;
 use App\Models\Categoria;
 use App\Models\PedidoVendedor;
 use App\Models\Usuario;
+use App\Services\CodigoEntregaService;
 use App\Services\RespuestaVendedorService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use LogicException;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class SolicitudesVendedor extends Component
@@ -18,6 +19,8 @@ class SolicitudesVendedor extends Component
     public int $idVendedor = 0;
 
     public array $respuestas = [];
+
+    public array $codigosEntrega = [];
 
     public function mount(): void
     {
@@ -57,7 +60,6 @@ class SolicitudesVendedor extends Component
         }
     }
 
-
     public function updatedRespuestas($valor, string $clave): void
     {
         if (! str_ends_with($clave, '.disponibilidad_producto')) {
@@ -72,16 +74,11 @@ class SolicitudesVendedor extends Component
             return;
         }
 
-        // Al volver a indicar que está disponible,
-        // restablecer la respuesta a aceptar.
         $this->respuestas[$idDetalle]['estado_respuesta'] = 'aceptado';
-
         $this->respuestas[$idDetalle]['motivo_respuesta'] = '';
         $this->respuestas[$idDetalle]['accion_publicacion'] = '';
         $this->respuestas[$idDetalle]['justificacion_publicacion'] = '';
     }
-
-
 
     public function responder(
         int $idDetallePedido,
@@ -104,7 +101,7 @@ class SolicitudesVendedor extends Component
 
         $datos['disponibilidad_producto'] =
             (bool) ((int) $datos['disponibilidad_producto']);
-        // Normalizar campos opcionales vacíos.
+
         $datos['accion_publicacion'] =
             filled($datos['accion_publicacion'] ?? null)
                 ? $datos['accion_publicacion']
@@ -179,14 +176,90 @@ class SolicitudesVendedor extends Component
         }
     }
 
+    /**
+     * Confirmar la entrega correspondiente a la tienda del vendedor autenticado.
+     */
+    public function confirmarEntrega(
+        int $idPedidoVendedor,
+        CodigoEntregaService $servicio
+    ): void {
+        $this->resetValidation();
+
+        $codigo = trim(
+            (string) ($this->codigosEntrega[$idPedidoVendedor] ?? '')
+        );
+
+        try {
+            /** @var Usuario $usuario */
+            $usuario = auth()->user();
+
+            $servicio->confirmarEntrega(
+                $usuario,
+                $idPedidoVendedor,
+                $codigo
+            );
+
+            unset($this->codigosEntrega[$idPedidoVendedor]);
+
+            session()->flash(
+                'mensaje_exito',
+                'La entrega de esta tienda fue confirmada correctamente.'
+            );
+
+            Log::info('SOLICITUDES: entrega confirmada', [
+                'id_pedido_vendedor' => $idPedidoVendedor,
+                'id_usuario' => $usuario->id_usuario,
+            ]);
+
+        } catch (ValidationException $exception) {
+            $mensajes = $exception->errors();
+
+            $mensaje = collect($mensajes)
+                ->flatten()
+                ->first() ?? 'No fue posible validar el código.';
+
+            $this->addError(
+                "codigosEntrega.{$idPedidoVendedor}",
+                $mensaje
+            );
+
+        } catch (AuthorizationException | LogicException $exception) {
+            session()->flash('mensaje_error', $exception->getMessage());
+
+            Log::warning('SOLICITUDES: confirmación no autorizada o no permitida', [
+                'id_pedido_vendedor' => $idPedidoVendedor,
+                'id_usuario' => auth()->id(),
+                'error' => $exception->getMessage(),
+            ]);
+
+        } catch (Throwable $exception) {
+            Log::error('SOLICITUDES: error inesperado al confirmar entrega', [
+                'id_pedido_vendedor' => $idPedidoVendedor,
+                'tipo_error' => get_class($exception),
+                'mensaje' => $exception->getMessage(),
+                'archivo' => $exception->getFile(),
+                'linea' => $exception->getLine(),
+            ]);
+
+            session()->flash(
+                'mensaje_error',
+                'No fue posible confirmar la entrega. Revisa el registro de errores.'
+            );
+        }
+    }
 
     public function render()
     {
         $solicitudes = PedidoVendedor::query()
             ->where('id_vendedor', $this->idVendedor)
-            ->whereIn('estado', ['pendiente', 'en_proceso'])
-            ->whereHas('detalles', function ($consulta) {
-                $consulta->where('estado_respuesta', 'pendiente');
+            ->where(function ($consulta) {
+                // Solicitudes que todavía tienen productos por responder.
+                $consulta->whereHas('detalles', function ($detalles) {
+                    $detalles->where('estado_respuesta', 'pendiente');
+                })
+
+                    // Solicitudes que ya tienen código de entrega generado.
+                    ->orWhereNotNull('codigo_entrega');
             })
             ->with([
                 'pedido.comprador',
@@ -195,7 +268,6 @@ class SolicitudesVendedor extends Component
             ->latest('created_at')
             ->get();
 
-        // Categorías activas para el encabezado de KUBI.
         $categorias = Categoria::query()
             ->where('activa', true)
             ->orderBy('id_categoria')

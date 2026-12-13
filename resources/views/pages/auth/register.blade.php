@@ -1,88 +1,110 @@
+<x-layouts::auth :title="'Crear cuenta'">
 
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header
-            :title="__('Create an account')"
-            :description="__('Enter your details below to create your account')"
-        />
+    <div class="mb-7 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-kubi-sky-soft text-kubi-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+            </svg>
+        </div>
 
-        <!-- Session Status -->
-        <x-auth-session-status
-            class="text-center"
-            :status="session('status')"
-        />
+        <h1 class="text-2xl font-bold tracking-tight text-kubi-navy">
+            Crea tu cuenta
+        </h1>
 
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
-            @csrf
+        <p class="mt-2 text-sm text-kubi-muted">
+            Regístrate para comenzar a comprar y vender en TecnoMercado.
+        </p>
+    </div>
 
-            <!-- Nombre -->
+    <x-auth-session-status
+        class="mb-4 text-center"
+        :status="session('status')"
+    />
+
+    <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-4">
+        @csrf
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <flux:input
                 name="nombre"
-                :label="__('Nombre')"
+                label="Nombre"
                 :value="old('nombre')"
                 type="text"
                 required
                 autofocus
                 autocomplete="given-name"
-                placeholder="Nombre"
+                placeholder="Tu nombre"
             />
 
-            <!-- Apellidos -->
             <flux:input
                 name="apellidos"
-                :label="__('Apellidos')"
+                label="Apellidos"
                 :value="old('apellidos')"
                 type="text"
                 required
                 autocomplete="family-name"
-                placeholder="Apellidos"
+                placeholder="Tus apellidos"
             />
-
-            <!-- Correo electrónico -->
-            <flux:input
-                name="correo"
-                :label="__('Correo electrónico')"
-                :value="old('correo')"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="maria.23070008@itsmotul.edu.mx"
-            />
-
-            <!-- Contraseña -->
-            <flux:input
-                name="contrasena"
-                :label="__('Contraseña')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Contraseña')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
-
-            <!-- Confirmar contraseña -->
-            <flux:input
-                name="contrasena_confirmation"
-                :label="__('Confirmar contraseña')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Confirmar contraseña')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
-
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
         </div>
+
+        <flux:input
+            name="correo"
+            label="Correo electrónico institucional"
+            :value="old('correo')"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="matricula@itsmotul.edu.mx"
+        />
+
+        <flux:input
+            name="contrasena"
+            label="Contraseña"
+            type="password"
+            required
+            autocomplete="new-password"
+            placeholder="Crea una contraseña"
+            passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+            viewable
+        />
+
+        <flux:input
+            name="contrasena_confirmation"
+            label="Confirmar contraseña"
+            type="password"
+            required
+            autocomplete="new-password"
+            placeholder="Repite tu contraseña"
+            passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+            viewable
+        />
+
+        <p class="text-xs leading-relaxed text-kubi-muted">
+            Utiliza tu correo institucional para crear tu cuenta de TecnoMercado.
+        </p>
+
+        <flux:button
+            type="submit"
+            variant="primary"
+            class="mt-2 w-full !bg-kubi-blue !text-white hover:!bg-kubi-navy"
+            data-test="register-user-button"
+        >
+            Crear mi cuenta
+        </flux:button>
+    </form>
+
+    <div class="mt-7 border-t border-kubi-border pt-6 text-center">
+        <p class="text-sm text-kubi-muted">
+            ¿Ya tienes una cuenta?
+
+            <flux:link
+                :href="route('login')"
+                wire:navigate
+                class="font-semibold !text-kubi-blue hover:!text-kubi-navy"
+            >
+                Iniciar sesión
+            </flux:link>
+        </p>
     </div>
+
 </x-layouts::auth>
